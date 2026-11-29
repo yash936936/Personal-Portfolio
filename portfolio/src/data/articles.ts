@@ -1,4 +1,4 @@
-import type { ComponentType } from "react";
+import { lazy, type ComponentType, type LazyExoticComponent } from "react";
 import metadata from "../../content/articles/index.json";
 
 export interface ArticleMetadata {
@@ -14,21 +14,20 @@ export interface ArticleMetadata {
 }
 
 export interface ArticleRecord extends ArticleMetadata {
-  Content: ComponentType<Record<string, unknown>>;
+  Content: LazyExoticComponent<ComponentType<Record<string, unknown>>>;
 }
 
 const modules = import.meta.glob<{ default: ComponentType<Record<string, unknown>> }>(
   "../../content/articles/*.mdx",
-  { eager: true },
 );
 
 export const allArticleMetadata = metadata as ArticleMetadata[];
 export const articles: ArticleRecord[] = allArticleMetadata
   .filter((article) => article.published)
   .map((article) => {
-    const module = modules[`../../content/articles/${article.slug}.mdx`];
-    if (!module) throw new Error(`Missing MDX content for article: ${article.slug}`);
-    return { ...article, Content: module.default };
+    const loadModule = modules[`../../content/articles/${article.slug}.mdx`];
+    if (!loadModule) throw new Error(`Missing MDX content for article: ${article.slug}`);
+    return { ...article, Content: lazy(loadModule) };
   })
   .sort((a, b) => Number(Boolean(b.featured)) - Number(Boolean(a.featured)) || a.title.localeCompare(b.title));
 
