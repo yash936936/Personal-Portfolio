@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import { Link } from "react-router-dom";
 import PageHeader from "../PageHeader";
 import ScrollProgress from "../ScrollProgress";
@@ -15,11 +16,11 @@ export default function ArticleLayout({ article }: ArticleLayoutProps) {
         <Link to="/">Home</Link><span aria-hidden="true">/</span><Link to="/blog">Blog</Link><span aria-hidden="true">/</span><span aria-current="page">{article.title}</span>
       </nav>
       <div className="blog-article__meta"><span>{article.readingTime}</span>{article.tags.map((tag) => <span key={tag}>{tag}</span>)}</div>
-      <nav className="blog-article__toc" aria-label="On this page">
-        <span>In this article</span>
-        <p>Use the section headings to navigate the article. Each article is written as MDX and supports code, tables, math and diagrams.</p>
-      </nav>
-      <div className="blog-article__content"><Content /></div>
+      <div className="blog-article__content">
+        <Suspense fallback={<p role="status">Loading article…</p>}>
+          <Content />
+        </Suspense>
+      </div>
       {article.relatedWork?.length ? <section className="blog-article__related">
         <h2>Related work</h2>
         <div className="blog-article__related-links">{article.relatedWork.map((item) => <Link key={item.slug} to={`/work/${item.slug}`}>{item.label}</Link>)}</div>
