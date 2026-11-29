@@ -1,0 +1,70 @@
+[
+  {
+    "slug": "designing-bounded-agent-workflows",
+    "title": "Designing agent workflows with explicit boundaries",
+    "category": "Agentic systems",
+    "excerpt": "An agent is easier to reason about when its tools, state, permissions and failure paths are visible in the architecture.",
+    "readingTime": "6 min read",
+    "published": false,
+    "featured": false,
+    "tags": [
+      "agents",
+      "architecture",
+      "tool safety"
+    ],
+    "relatedWork": [
+      {
+        "label": "Coding Harness",
+        "slug": "coding-harness"
+      }
+    ]
+  },
+  {
+    "slug": "evaluating-rag-beyond-retrieval",
+    "title": "Evaluating RAG beyond retrieval",
+    "category": "Retrieval and evaluation",
+    "excerpt": "A retriever can return useful passages while the final answer still adds unsupported claims. Evaluation needs to cover the entire path.",
+    "readingTime": "7 min read",
+    "published": false,
+    "featured": false,
+    "tags": [
+      "RAG",
+      "evaluation",
+      "retrieval"
+    ],
+    "relatedWork": [
+      {
+        "label": "AGM",
+        "slug": "agm"
+      },
+      {
+        "label": "Legal AI Assistant",
+        "slug": "legal-ai"
+      },
+      {
+        "label": "AI Document Analysis API",
+        "slug": "document-analysis"
+      }
+    ]
+  },
+  {
+    "slug": "building-a-local-research-assistant",
+    "title": "Building a local research assistant that shows its work",
+    "category": "AI research",
+    "excerpt": "Local inference changes where computation happens, but source quality, citations and answer limits still need deliberate design.",
+    "readingTime": "6 min read",
+    "published": false,
+    "featured": false,
+    "tags": [
+      "local inference",
+      "research",
+      "citations"
+    ],
+    "relatedWork": [
+      {
+        "label": "Fathom Research Assistant",
+        "slug": "fathom"
+      }
+    ]
+  }
+]

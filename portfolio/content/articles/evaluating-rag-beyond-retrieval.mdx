@@ -1,0 +1,35 @@
+Retrieval-augmented generation is often described as a search problem followed by a generation problem. In practice, quality depends on the full chain: query interpretation, retrieval, ranking, evidence selection, synthesis and the final relationship between claims and sources.
+
+## Measure more than whether a document was found
+
+Recall and ranking metrics help answer whether relevant material reached the context window. They do not show whether the model used that material correctly. A system can retrieve the right statute, paper or support document and still misstate what it says.
+
+Keep retrieval evaluation separate from answer evaluation. That makes it easier to identify whether a failure came from missing evidence, irrelevant context or unsupported synthesis.
+
+## Check claims against their sources
+
+Break an answer into factual claims and check whether the cited source supports each one. A citation existing beside a sentence is not enough; the source should entail the claim at the level of detail being asserted.
+
+Also evaluate answerability. When the available material does not support a confident answer, the system should state the gap, ask for more context or decline to guess.
+
+## Keep evaluation sets controlled
+
+Use a held-out set with clear expected behaviors: answerable questions, missing-evidence cases, false premises and questions outside the system's domain. Keep the dataset stable when comparing prompt or retrieval changes.
+
+Log the model, retrieval configuration, run date and scoring method. Automated judges can help scale review, but they are themselves fallible and should not replace inspecting difficult examples.
+
+## A simple evaluation split
+
+| Layer | What to measure | Typical failure |
+| --- | --- | --- |
+| Retrieval | Recall@k, precision@k, ranking quality | Relevant evidence is missing |
+| Evidence selection | Coverage and relevance | Context contains distracting passages |
+| Generation | Claim support and factual accuracy | Answer adds unsupported detail |
+| Answerability | Abstention and false-premise handling | System guesses when evidence is absent |
+
+## Practical checks
+
+- Evaluate retrieval and answer faithfulness as separate stages.
+- Check source support at the claim level.
+- Include unanswerable and false-premise cases in held-out evaluation.
+- Record evaluation method and version alongside every score.

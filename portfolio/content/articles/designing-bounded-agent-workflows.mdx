@@ -1,0 +1,30 @@
+import { Diagram } from "../../src/components/blog/Diagram";
+
+A multi-agent system is not reliable merely because several agents can hand work to one another. The useful engineering question is what each component is allowed to do, what state it can change, and how the system behaves when a step fails.
+
+## Give every step a narrow job
+
+Separate planning, retrieval, execution and verification when those stages have different responsibilities. A planner should produce a bounded plan. A retrieval step should return evidence with provenance. A tool runner should only receive the permissions needed for its operation.
+
+This makes the workflow easier to test. Each stage can be given a known input and checked for a defined output, instead of evaluating one long prompt as a single black box.
+
+## Treat tools as permission boundaries
+
+A tool call is an action, not just another piece of generated text. Read-only search, project file edits, command execution and remote deployment carry different risks. Keep them separate and require explicit policy checks before a tool with side effects can run.
+
+The default should be the smallest useful permission set. A workflow that cannot safely complete a task should stop with a clear reason rather than silently falling back to a broader capability.
+
+## Make state and failure visible
+
+Agent handoffs need typed inputs, explicit outputs and durable state where recovery matters. Retries should be limited to operations that are safe to repeat. Side effects need idempotency or a way to detect whether the previous attempt already succeeded.
+
+<Diagram chart="flowchart TD; A[User request] --> B[Planner]; B --> C[Policy check]; C -->|Allowed| D[Scoped tool]; C -->|Denied| E[Explain and stop]; D --> F[Verify result]; F --> G[Return evidence]" />
+
+Logs should identify the stage, decision and tool result without exposing secrets or private user data. This gives a developer enough evidence to understand why a run stopped.
+
+## Practical checks
+
+- Keep stages small and testable.
+- Separate read-only capabilities from actions with side effects.
+- Define retry, timeout and recovery behavior before adding more agents.
+- Measure completed tasks and policy failures, not just successful model responses.
