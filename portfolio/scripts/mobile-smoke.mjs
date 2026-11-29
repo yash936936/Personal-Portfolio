@@ -8,9 +8,6 @@ const routes = [
   "/",
   "/work",
   "/blog",
-  "/blog/designing-bounded-agent-workflows",
-  "/blog/evaluating-rag-beyond-retrieval",
-  "/blog/building-a-local-research-assistant",
   "/about",
   "/contact",
   "/services/ai",
@@ -18,6 +15,11 @@ const routes = [
   "/services/infrastructure",
   "/mentions-legales",
   "/__portfolio_404_check__",
+];
+const unpublishedArticleRoutes = [
+  "/blog/designing-bounded-agent-workflows",
+  "/blog/evaluating-rag-beyond-retrieval",
+  "/blog/building-a-local-research-assistant",
 ];
 const viewports = [320, 360, 390, 768, 1024, 1440];
 const browser = await chromium.launch({ headless: true });
@@ -102,6 +104,14 @@ try {
       if (result.headingCount < 1) {
         failures.push(route + " at " + width + "px did not render a page heading");
       }
+    }
+  }
+
+  for (const route of unpublishedArticleRoutes) {
+    await page.goto(new URL(route, baseUrl).toString(), { waitUntil: "domcontentloaded" });
+    await page.waitForURL((url) => url.pathname === "/blog", { timeout: 5_000 }).catch(() => undefined);
+    if (new URL(page.url()).pathname !== "/blog") {
+      failures.push("unpublished article route did not redirect to /blog: " + route);
     }
   }
 
