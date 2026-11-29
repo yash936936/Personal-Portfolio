@@ -52,6 +52,7 @@ export default function Hero() {
         <div className="hero__visual">
           <div className={`hero__depth-scene hero__switch hero__switch--${tilt}`} aria-hidden="true">
             <div className="hero__depth-layer hero__depth-layer--far" />
+            <div className="hero__depth-layer hero__depth-layer--extrusion" />
             <div className="hero__depth-layer hero__depth-layer--mid" />
             <div className="hero__depth-layer hero__depth-layer--close">
               <span className="hero__switch-control">
