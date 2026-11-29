@@ -1,0 +1,26 @@
+Running a language model locally can reduce dependence on hosted inference for some workloads. It does not automatically make the research process private, accurate or self-contained. Retrieval tools may still access external services, and the answer still needs a clear path back to its sources.
+
+## Separate inference from retrieval
+
+A local model can draft and reason over collected material while retrieval tools gather current information from external sources. Make that network boundary explicit in the product and documentation so users know which operations leave their machine.
+
+A small local model also changes the engineering trade-offs. Context size, response time, memory use and quantization all affect what the system can handle. A useful application should state its hardware and platform limits.
+
+## Treat citations as testable output
+
+A numbered reference should resolve to a source that was actually retrieved. The system can go further by checking whether the source supports the associated claim and flagging citations that cannot be verified.
+
+Those checks are not infallible. Important facts still deserve a direct source review, especially when the retrieval source is incomplete or the question depends on recent events.
+
+## Prefer an honest refusal to a confident guess
+
+A research tool needs a defined domain and an answerability threshold. It should recognise questions outside that domain, challenge false premises and explain when it could not gather enough evidence.
+
+This behavior is part of the product contract. A refusal with a clear reason is more useful than an answer that hides uncertainty behind fluent language.
+
+## Practical checks
+
+- Document which operations run locally and which use the network.
+- Expose hardware and platform requirements.
+- Verify citations and make the remaining uncertainty visible.
+- Define the questions the application is designed not to answer.

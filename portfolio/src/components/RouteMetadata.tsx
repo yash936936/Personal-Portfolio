@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 import { useLocation } from "react-router-dom";
-import { blogPosts } from "../data/editorial";
+import { getArticle } from "../data/articles";
 import { projects } from "../data/content";
 
 const SITE_URL = "https://personal-portfolio-yashmalik.vercel.app";
@@ -34,7 +34,7 @@ function removeCanonical() { document.head.querySelector('link[rel="canonical"]'
 function getBlogPost(pathname: string) {
   if (!pathname.startsWith("/blog/")) return undefined;
   const slug = pathname.split("/").filter(Boolean)[1];
-  return blogPosts.find((post) => post.slug === slug);
+  return getArticle(slug);
 }
 function getWorkItem(pathname: string) {
   if (!pathname.startsWith("/work/")) return undefined;
