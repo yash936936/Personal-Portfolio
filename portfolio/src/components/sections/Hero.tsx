@@ -50,9 +50,11 @@ export default function Hero() {
     <section className={`hero ${entered ? "hero--entered" : ""}`}>
       <div className="container hero__inner">
         <div className="hero__visual">
-          <div className={`hero__switch hero__switch--${tilt}`}>
-            <div className="hero__switch-surface">
-              <span className="hero__switch-control" aria-hidden="true">
+          <div className={`hero__depth-scene hero__switch hero__switch--${tilt}`} aria-hidden="true">
+            <div className="hero__depth-layer hero__depth-layer--far" />
+            <div className="hero__depth-layer hero__depth-layer--mid" />
+            <div className="hero__depth-layer hero__depth-layer--close">
+              <span className="hero__switch-control">
                 <svg viewBox="0 0 64 64" focusable="false">
                   <path d="M13 32h37M36 17l15 15-15 15" />
                 </svg>
