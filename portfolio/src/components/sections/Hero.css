@@ -51,7 +51,7 @@
   transform: rotate(var(--depth-tilt)) scale(1);
 }
 
-.hero__switch--bottom .hero__depth-scene {
+.hero--entered .hero__depth-scene.hero__switch--bottom {
   --depth-tilt: 42deg;
   transform: rotate(var(--depth-tilt)) scale(0.9);
 }
@@ -136,6 +136,11 @@
     0 20px 34px rgba(20, 20, 19, 0.34),
     inset 0 1px 0 rgba(255, 255, 255, 0.14);
   transition: top 0.95s cubic-bezier(.22, 1, .36, 1), transform 0.95s cubic-bezier(.22, 1, .36, 1), background-color 0.3s ease;
+}
+
+.hero__switch--top .hero__switch-control {
+  top: 18%;
+  transform: translate(-50%, -50%) rotate(43deg);
 }
 
 .hero__switch--bottom .hero__switch-control {
