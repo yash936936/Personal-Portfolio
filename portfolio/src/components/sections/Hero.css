@@ -74,23 +74,23 @@
   box-shadow: 0 24px 48px color-mix(in srgb, var(--color-primary) 13%, transparent);
 }
 
-/* EXTRUSION: a narrow, continuous sidewall visible at the lower-left edge. */
+/* EXTRUSION: a slim sidewall, not a second heavy pill underneath. */
 .hero__depth-layer--extrusion {
   z-index: 1;
   inset: 0;
-  transform: translate3d(-6px, 7px, -5px);
+  /* Small local offset keeps the edge visible without creating a bottom crescent. */
+  transform: translate3d(-4px, 2.5px, -2px);
   background: linear-gradient(
     105deg,
-    color-mix(in srgb, var(--color-primary-active) 72%, #9d5745) 0%,
-    color-mix(in srgb, var(--color-primary-active) 62%, #a95d49) 48%,
-    color-mix(in srgb, var(--color-primary-active) 82%, #854333) 100%
+    color-mix(in srgb, var(--color-primary) 84%, #98513f) 0%,
+    color-mix(in srgb, var(--color-primary) 78%, #a65a46) 52%,
+    color-mix(in srgb, var(--color-primary-active) 58%, #a65a46) 100%
   );
-  border: 1px solid color-mix(in srgb, var(--color-primary-active) 78%, #9a5140);
+  border: 1px solid color-mix(in srgb, var(--color-primary-active) 62%, transparent);
   box-shadow:
-    0 7px 10px rgba(88, 39, 28, 0.12),
-    0 15px 24px rgba(88, 39, 28, 0.07),
-    inset 0 1px 0 rgba(255, 220, 199, 0.2),
-    inset 0 -1px 0 rgba(75, 34, 25, 0.12);
+    0 3px 5px rgba(88, 39, 28, 0.07),
+    inset 0 1px 0 rgba(255, 220, 199, 0.24),
+    inset 0 -1px 0 rgba(75, 34, 25, 0.07);
 }
 
 /* MID: keep the original smooth terracotta face and its fine inset rim. */
