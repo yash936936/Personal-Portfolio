@@ -24,13 +24,20 @@ async function collectFiles(directory) {
 
 const failures = [];
 const appSource = await readFile(path.join(srcRoot, "App.tsx"), "utf8");
-const editorialSource = await readFile(path.join(srcRoot, "data", "editorial.ts"), "utf8");
+const articleIndex = JSON.parse(
+  await readFile(
+    path.join(portfolioRoot, "content", "articles", "index.json"),
+    "utf8",
+  ),
+);
 const sitemap = await readFile(path.join(publicRoot, "sitemap.xml"), "utf8");
 const indexHtml = await readFile(path.join(portfolioRoot, "index.html"), "utf8");
 
 const routes = [...appSource.matchAll(/<Route\s+path="([^"]+)"/g)].map((match) => match[1]);
 const blogSlugs = new Set(
-  [...editorialSource.matchAll(/slug:\s*"([^"]+)"/g)].map((match) => match[1]),
+  articleIndex
+    .filter((article) => article.published)
+    .map((article) => article.slug),
 );
 
 function routeExists(target) {

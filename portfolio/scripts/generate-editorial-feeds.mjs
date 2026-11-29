@@ -3,6 +3,14 @@ import { readFile, writeFile } from "node:fs/promises";
 const site = "https://personal-portfolio-yashmalik.vercel.app";
 const articles = JSON.parse(await readFile(new URL("../content/articles/index.json", import.meta.url), "utf8"));
 const published = articles.filter((article) => article.published);
+const contentSource = await readFile(
+  new URL("../src/data/content.ts", import.meta.url),
+  "utf8",
+);
+
+const projectSlugs = [
+  ...contentSource.matchAll(/slug:\s*"([^"]+)"/g),
+].map((match) => match[1]);
 const xml = (value) => String(value).replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;").replaceAll("'", "&apos;");
 
 const rssItems = published.map((article) => `    <item>
@@ -27,10 +35,15 @@ ${rssItems}
 const sitemapEntries = [
   `${site}/`,
   `${site}/work`,
+  ...projectSlugs.map((slug) => `${site}/work/${slug}`),
   `${site}/blog`,
+  ...published.map((article) => `${site}/blog/${article.slug}`),
+  `${site}/services/ai`,
+  `${site}/services/web`,
+  `${site}/services/infrastructure`,
   `${site}/about`,
   `${site}/contact`,
-  ...published.map((article) => `${site}/blog/${article.slug}`),
+  `${site}/mentions-legales`,
 ];
 const sitemap = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
