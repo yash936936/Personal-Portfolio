@@ -42,7 +42,6 @@
   font-size: 14px;
   color: var(--color-muted-soft);
   cursor: pointer;
-  transition: color .3s, transform .3s;
 }
 .about__nav-dot {
   position: absolute;
@@ -52,18 +51,14 @@
   border-radius: 50%;
   background: var(--color-hairline);
   flex-shrink: 0;
-  transition: background-color .3s, transform .3s, box-shadow .3s;
 }
 .about__nav-btn:hover { color: var(--color-ink); }
 .about__nav-btn.active {
   color: var(--color-primary);
   font-weight: 500;
-  transform: translateX(8px);
 }
 .about__nav-btn.active .about__nav-dot {
   background: var(--color-primary);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-primary) 18%, transparent);
-  transform: scale(1.2);
 }
 .about__content {
   display: flex;
