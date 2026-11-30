@@ -26,7 +26,6 @@ export default function Blog() {
     <ScrollProgress />
     <PageHeader eyebrow="Research & Engineering" title="Notes on AI systems and engineering." sub="Technical writing on agentic systems, retrieval, evaluation and software architecture." />
     <section className="container blog-list" aria-label="Research and engineering articles">
-      <div className="blog-list__intro"><Reveal><p>Long-form notes, implementation details and evaluation methods. Each article is maintained as a versioned MDX source file.</p></Reveal></div>
       <label className="blog-search"><span className="sr-only">Search articles</span><input type="search" value={searchTerm} onChange={(event) => setSearchTerm(event.target.value)} placeholder="Search articles, topics or tags..." /></label>
       {categories.length > 1 && <div className="writing-filters" aria-label="Filter articles by topic">
         {categories.map((category) => <button type="button" key={category} className={activeCategory === category ? "writing-filter writing-filter--active" : "writing-filter"} onClick={() => setActiveCategory(category)} aria-pressed={activeCategory === category}>{category}</button>)}
