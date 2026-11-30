@@ -22,7 +22,7 @@
 .work-page__intro::before {
   content: "";
   position: absolute;
-  z-index: -1;
+  z-index: 0;
   top: 0;
   bottom: 0;
   left: 50%;
@@ -35,6 +35,10 @@
     rgba(231, 215, 195, .055) 36%,
     rgba(0, 0, 0, 0) 100%
   );
+}
+.work-page__intro > * {
+  position: relative;
+  z-index: 1;
 }
 .work-page__intro .page-header { margin-bottom: 0; padding-bottom: 0; }
 .work-page__lede { max-width: 650px; margin-top: 14px; color: var(--color-body); font-size: 15px; line-height: 1.8; }
