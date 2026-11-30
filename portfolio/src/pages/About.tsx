@@ -1,6 +1,5 @@
 import { useEffect, useState, type CSSProperties } from "react";
 import PageHeader from "../components/PageHeader";
-import Reveal from "../components/Reveal";
 import "./About.css";
 
 const SECTION_LABELS: Record<string, string> = {
@@ -107,27 +106,18 @@ export default function About() {
 
         <div className="about__content">
           <section id="overview" className="about__section">
-            <Reveal>
-              <h2 className="about__h2">About Me</h2>
+                          <h2 className="about__h2">About Me</h2>
               <p className="about__text">
-                I&apos;m an AI-focused technical builder interested in agentic AI, large language
-                models, memory systems, retrieval and applied machine learning. I enjoy shaping
-                system architecture, building practical prototypes and testing whether the
-                result works as intended.
+                I&apos;m a technical student working across software development and AI/ML. I build with the MERN stack and Python, and I use machine learning workflows to turn ideas into working applications.
               </p>
               <p className="about__text">
-                My current work explores how intelligent systems manage context, use tools,
-                coordinate agents and turn retrieved information into useful outputs. Software
-                development, testing and infrastructure support that work from prototype to
-                usable application.
+                My current interests include LLMs, NLP, agentic AI and research. I focus on understanding how systems work, building practical prototypes and evaluating their behaviour rather than relying on demos alone.
               </p>
-            </Reveal>
-          </section>
+                      </section>
 
 
           <section id="research" className="about__section">
-            <Reveal>
-              <h2 className="about__h2">Research interests</h2>
+                          <h2 className="about__h2">Research interests</h2>
               <div className="about__research-list">
                 {RESEARCH_INTERESTS.map((item) => (
                   <article className="about__research-item" key={item.title}>
@@ -136,12 +126,10 @@ export default function About() {
                   </article>
                 ))}
               </div>
-            </Reveal>
-          </section>
+                      </section>
 
           <section id="arsenal" className="about__section">
-            <Reveal>
-              <h2 className="about__h2">Focused tech arsenal</h2>
+                          <h2 className="about__h2">Focused tech arsenal</h2>
               <p className="about__text">
                 A focused set of tools I use across AI systems, machine learning, software
                 engineering and deployment.
@@ -156,12 +144,10 @@ export default function About() {
                   </article>
                 ))}
               </div>
-            </Reveal>
-          </section>
+                      </section>
 
           <section id="connect" className="about__section">
-            <Reveal>
-              <h2 className="about__h2">Connect &amp; Credentials</h2>
+                          <h2 className="about__h2">Connect &amp; Credentials</h2>
               <div className="about__reveal-cards">
                 <a href="https://github.com/yash936936" target="_blank" rel="noopener noreferrer" className="reveal-card">
                   <div className="reveal-card__cover"><span className="reveal-card__title">GitHub</span></div>
@@ -176,8 +162,7 @@ export default function About() {
                   <div className="reveal-card__content"><p>View credentials</p></div>
                 </a>
               </div>
-            </Reveal>
-          </section>
+                      </section>
         </div>
       </div>
     </div>
