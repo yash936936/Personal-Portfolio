@@ -17,6 +17,6 @@
     "wrangler": "^4.168.0"
   },
   "dependencies": {
-    "resend": "^6.39.0"
+    "resend": "^6.41.0"
   }
 }
