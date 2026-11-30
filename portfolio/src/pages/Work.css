@@ -43,7 +43,7 @@
 }
 .work-page__intro .page-header {
   margin-bottom: 0;
-  padding: 0;
+  padding: calc(var(--nav-height) + 64px) 0 0;
 }
 .work-page__intro .page-header > .container {
   width: 100%;
@@ -107,6 +107,7 @@
 @media (max-width: 900px) { .work-feature__flow, .work-feature__details { grid-template-columns: repeat(2, minmax(0, 1fr)); } .work-feature__architecture { grid-template-columns: 1fr; } }
 @media (max-width: 600px) {
   .work-page__intro { padding-inline: 20px; }
+  .work-page__intro .page-header { padding-top: calc(var(--nav-height) + 44px); }
   .work-featured, .work-others { width: calc(100% - 40px); }
   .work-feature__header { flex-direction: column; gap: 10px; }
   .work-feature__flow, .work-feature__details { grid-template-columns: 1fr; }
