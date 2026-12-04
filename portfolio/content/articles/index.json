@@ -1,5 +1,27 @@
 [
   {
+    "slug": "why-agent-memory-needs-more-than-semantic-search",
+    "title": "Why AI Agent Memory Needs More Than Semantic Search",
+    "category": "Agentic systems",
+    "excerpt": "An agent can retrieve a relevant memory and still make the wrong decision. Reliable memory must account for changing facts, relationships, provenance and uncertainty.",
+    "readingTime": "9 min read",
+    "published": true,
+    "featured": true,
+    "tags": [
+      "agentic AI",
+      "memory",
+      "retrieval",
+      "graph systems",
+      "evaluation"
+    ],
+    "relatedWork": [
+      {
+        "label": "Adaptive Graph Memory",
+        "slug": "agm"
+      }
+    ]
+  },
+  {
     "slug": "designing-bounded-agent-workflows",
     "title": "Designing agent workflows with explicit boundaries",
     "category": "Agentic systems",
