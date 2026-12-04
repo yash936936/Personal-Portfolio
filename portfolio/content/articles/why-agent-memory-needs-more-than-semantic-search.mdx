@@ -1,0 +1,93 @@
+import { Diagram } from "../../src/components/blog/Diagram";
+
+An AI agent can retrieve a highly relevant memory and still make the wrong decision. The memory may describe an earlier requirement, a superseded value, or a claim whose source deserves less trust. Finding similar text is only one part of remembering reliably.
+
+This becomes important when an agent works across sessions. A project decision changes, a new fact conflicts with an older one, or a task resumes after a handoff. If retrieval treats every stored statement as equally current and reliable, the agent can carry yesterday's context into today's decision.
+
+The engineering question is not simply how to store more context. It is how to represent, update, connect, and retrieve information while preserving the evidence behind it.
+
+## Why similarity is not enough
+
+Semantic similarity helps locate text that discusses the same subject. It does not, by itself, answer three separate questions:
+
+- **Is the information current?** A relevant statement can describe a value that has since changed.
+- **Does it conflict with other information?** Two individually relevant memories can disagree.
+- **Where did it come from?** A statement from an untrusted source should not automatically carry the same weight as a verified fact.
+
+Consider a project that initially uses PostgreSQL and later moves to MongoDB. A query about the current database may retrieve both statements. The older statement is still relevant to the project, but it is no longer the current answer.
+
+A reliable memory layer therefore needs more than a similarity score. It needs lifecycle rules, scope, provenance, and a way to represent relationships between facts.
+
+## Model memory as connected, versioned information
+
+AGM (Adaptive Graph Memory) represents memory as structured records and relationships rather than treating the conversation history as one undifferentiated text block.
+
+A fact can identify an entity, an attribute, a value, and a validity start. A record can also carry confidence, writer identity, trust tier, and a source span pointing back to the episode that supplied it. Relations connect entities when one fact depends on or refers to another.
+
+This distinction matters. "The API uses MongoDB" describes a fact about a service. "The API depends on the identity service" describes a relationship between two entities. A relational question may require following that connection rather than retrieving only text that resembles the query.
+
+<Diagram title="AGM write and retrieval flow" chart="flowchart TD; A[Caller supplies structured memory] --> B[Core guards and validates]; B --> C[Append event to immutable log]; C --> D[Rebuildable node and edge views]; Q[Query and scope] --> E[Keyword and vector seeds]; D --> E; E --> F[Bounded graph expansion]; F --> G[Validity, trust and scope filters]; G --> H[Ranking and evidence sufficiency]; H --> I{Enough evidence?}; I -->|Yes| J[Return memory with provenance]; I -->|No| K[Abstain with reason]" />
+
+The diagram shows the main path, not every API operation. The caller supplies structured memories; AGM does not call an LLM to extract them.
+
+## Preserve changes instead of silently overwriting facts
+
+When a fact changes, the system needs to distinguish the new value from the history that led to it.
+
+AGM writes operations to an immutable event log. Its node, edge, full-text search, and embedding tables act as derived views that can be rebuilt by replaying events. This separates the record of what happened from the structures used to query it.
+
+For a correction, the caller can supersede an earlier fact with a new one. The write result distinguishes outcomes such as `added`, `superseded`, `noop`, `contested`, and `quarantined`. A fact can also include a validity start, while retrieval can apply an `as_of` time to ask what was valid at a particular point.
+
+This is more useful than replacing a value in place. The system can answer a current-state question while retaining the ability to inspect history.
+
+Conflicts need explicit handling too. AGM withholds contested candidates by default in both flat and graph retrieval. When a caller requests contested information, the records remain flagged rather than appearing as ordinary facts. The system does not silently decide that one conflicting statement is true merely because it was retrieved.
+
+## Retrieve in stages, then decide whether to answer
+
+AGM retrieval has two stages.
+
+First, it creates candidate seeds using FTS5 keyword matching and vector similarity, subject to tenant, project, time, and trust filters. The default embedder is deterministic feature hashing, so it is useful to describe this as a hybrid keyword-and-vector path rather than imply that it provides the quality of a modern sentence-embedding model.
+
+Second, graph retrieval can expand from the seed entities through bounded, one-hop relationships. The system then applies validity and scope checks, ranks the candidates, checks whether the evidence is sufficient, and either returns the result or abstains.
+
+<Diagram title="Two-stage retrieval" chart="flowchart LR; A[Query] --> B[Keyword and vector seeds]; B --> C[Seed candidates]; C --> D[Bounded one-hop expansion]; D --> E[Filter and rank]; E --> F{Sufficient evidence?}; F -->|Yes| G[Return current candidates]; F -->|No| H[Abstain]" />
+
+The separation between seed retrieval and graph expansion makes the trade-off easier to inspect. Flat retrieval can find direct facts. Expansion can add connected entities for relational questions. More context is not automatically better, so expansion is bounded and the final stage checks whether the evidence supports an answer.
+
+The result also carries provenance and retrieval-route information, including whether a record came from a seed or expansion. That gives a caller more context than a bare list of text snippets.
+
+## Treat trust and provenance as part of retrieval
+
+A memory's content is only one part of its meaning. The source and the conditions under which it entered the system also matter.
+
+AGM records a writer identity and trust tier. The core applies trust and guard rules to every caller, including secret redaction and screening for instruction-like text. Retrieved memories are data, not instructions. A caller should not execute a command merely because it appears inside a retrieved record.
+
+Source spans can link a fact to a portion of the episode that supplied it. This makes it possible to inspect where a statement came from instead of treating stored text as self-authenticating evidence.
+
+Trust metadata does not prove that a claim is true. It gives retrieval and downstream systems information they can use when deciding how much weight to assign it.
+
+## Carry task context across handoffs
+
+Memory across conversations and task state across agent handoffs are related, but they are not identical.
+
+AGM's handoff model stores a task state with a goal, plan, progress, decisions, open questions, files touched, tools used, and corrections. A packet can then be assembled under a token budget for a receiving model. A readback can compare the receiver's understanding with the saved state.
+
+This helps separate durable facts about the world from the temporary state needed to continue a particular task. The handoff context is bounded, and the system reports what it includes rather than assuming that every detail will fit.
+
+## What the evaluation tells us
+
+AGM's synthetic retrieval work tests cases such as paraphrased facts, stale values, temporal questions, multi-hop relations, near-duplicate entities, low-trust conflicts, instruction-like text, and questions that should remain unanswered.
+
+The benchmark history shows why results need careful interpretation. Earlier runs exposed inconsistent handling of contested facts and entity hints. Subsequent changes addressed those behaviours and improved held-out relation wording. The benchmark documentation also records differences between hash features and spaCy word vectors, and warns that pooled scores depend on the generator's query mix.
+
+A later Batch 1 report recorded 50.7% unanswerable correctness, below the roadmap's 80% target. That means the evidence still points to a concrete weakness: deciding when the available information is insufficient. Synthetic results are useful for finding defects, but they do not establish performance on real user histories.
+
+A meaningful evaluation should measure more than retrieval hits. It should include stale-value leakage, correct abstention, entity confusion, contested-fact handling, scope isolation, and whether deleted information can reappear after a rebuild. Real-history evaluation also requires consent, de-identification, a frozen protocol, and aggregate-only reporting.
+
+## The central design lesson
+
+Reliable agent memory is not just a larger context window or a better similarity function. It requires explicit rules for identity, scope, validity, relationships, provenance, trust, and uncertainty.
+
+AGM brings those concerns into a memory layer with an event-sourced store, hybrid retrieval, bounded graph expansion, lifecycle operations, and task handoff support. Its evaluation also shows where the hard work remains: retrieval must return the right evidence, and the system must recognise when that evidence is not enough.
+
+That distinction is the foundation of useful memory: not simply recalling something related, but helping an agent use the right information for the current question.
