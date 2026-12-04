@@ -59,9 +59,12 @@ export default function ArticleLayout({ article }: ArticleLayoutProps) {
 
     const observer = new MutationObserver(updateSections);
     observer.observe(root, { childList: true, subtree: true, characterData: true });
-    updateSections();
+    const frame = window.requestAnimationFrame(updateSections);
 
-    return () => observer.disconnect();
+    return () => {
+      window.cancelAnimationFrame(frame);
+      observer.disconnect();
+    };
   }, [article.slug]);
 
   return <div className="blog-page">
