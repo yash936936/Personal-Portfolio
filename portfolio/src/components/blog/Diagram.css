@@ -186,7 +186,7 @@
   min-height: 220px;
   margin: 0 auto;
 }
-.article-diagram--expanded .article-diagram__canvas { min-width: 560px !important; }
+.article-diagram--expanded .article-diagram__canvas { min-width: 0; }
 .article-diagram--expanded .diagram-explorer { width: min(100%, 1180px); margin: .8rem auto 0; }
 .article-diagram--expanded figcaption { display: none; }
 
@@ -246,8 +246,6 @@
   overflow: auto;
 }
 .article-diagram--expanded .article-diagram__canvas {
-  width: 100% !important;
-  min-width: 0 !important;
   min-height: 100%;
   margin: auto;
 }
