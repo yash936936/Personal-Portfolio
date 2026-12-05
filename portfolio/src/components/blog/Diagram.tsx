@@ -11,6 +11,7 @@ interface DiagramProps {
   chart: string;
   title?: string;
   steps?: DiagramStep[];
+  size?: "compact" | "large";
 }
 let configured = false;
 
@@ -29,7 +30,7 @@ function highlightNode(root: HTMLDivElement, step?: DiagramStep) {
   });
 }
 
-export function Diagram({ chart, title = "Architecture diagram", steps = [] }: DiagramProps) {
+export function Diagram({ chart, title = "Architecture diagram", steps = [], size }: DiagramProps) {
   const host = useRef<HTMLDivElement>(null);
   const [error, setError] = useState(false);
   const [activeStep, setActiveStep] = useState(0);
@@ -93,7 +94,7 @@ export function Diagram({ chart, title = "Architecture diagram", steps = [] }: D
     setActiveStep((step) => Math.min(steps.length - 1, Math.max(0, step + direction)));
   };
 
-  return <figure className="article-diagram">
+  return <figure className={`article-diagram${size ? ` article-diagram--${size}` : ""}`}>
     <div className="article-diagram__visual" ref={host} role="img" aria-label={title} />
     {error && <figcaption>Diagram could not be rendered. The walkthrough below still explains the workflow.</figcaption>}
     {!error && <figcaption><span>FIGURE</span>{title}</figcaption>}
