@@ -21,17 +21,15 @@ function normalizeLabel(value: string) {
 
 function highlightNode(root: HTMLDivElement, step?: DiagramStep) {
   const target = normalizeLabel(step?.focus ?? step?.title ?? "");
-  let activeNode: SVGGElement | null = null;
-  root.querySelectorAll<SVGGElement>(".node").forEach((node) => {
+  const nodes = Array.from(root.querySelectorAll<SVGGElement>(".node"));
+  nodes.forEach((node) => {
     const label = normalizeLabel(node.textContent ?? "");
     const active = Boolean(target && (label.includes(target) || target.includes(label)));
     node.classList.toggle("is-current", active);
-    if (active) {
-      node.setAttribute("aria-current", "step");
-      activeNode ??= node;
-    } else node.removeAttribute("aria-current");
+    if (active) node.setAttribute("aria-current", "step");
+    else node.removeAttribute("aria-current");
   });
-  return activeNode;
+  return nodes.find((node) => node.classList.contains("is-current")) ?? null;
 }
 
 export function Diagram({ chart, title = "Architecture diagram", steps = [] }: DiagramProps) {
