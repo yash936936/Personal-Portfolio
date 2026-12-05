@@ -285,3 +285,191 @@
     max-height: 34vh;
   }
 }
+
+
+/* Final figure controls and expanded-view layout refinements. */
+.article-diagram__viewport {
+  display: block;
+  position: relative;
+  isolation: isolate;
+  scroll-padding-top: 3.5rem;
+}
+
+.article-diagram__tools {
+  position: sticky;
+  top: .65rem;
+  z-index: 8;
+  float: none;
+  display: flex;
+  align-items: center;
+  align-self: flex-start;
+  width: max-content;
+  height: max-content;
+  min-height: 2.35rem;
+  margin: .55rem .55rem -2.9rem auto;
+  padding: .24rem;
+  border: 1px solid rgb(128 145 139 / 24%);
+  border-radius: 11px;
+  background: color-mix(in srgb, var(--color-canvas) 60%, transparent);
+  color: var(--color-ink);
+  box-shadow: 0 4px 16px rgb(20 35 31 / 8%);
+  backdrop-filter: blur(14px) saturate(125%);
+  -webkit-backdrop-filter: blur(14px) saturate(125%);
+  opacity: .68;
+  transition: opacity .18s ease, background-color .18s ease, box-shadow .18s ease;
+}
+.article-diagram__tools:hover,
+.article-diagram__tools:focus-within {
+  opacity: 1;
+  background: color-mix(in srgb, var(--color-canvas) 97%, transparent);
+  box-shadow: 0 6px 20px rgb(20 35 31 / 13%);
+}
+.article-diagram__tools button {
+  flex: 0 0 auto;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 7px;
+}
+.article-diagram__tools .article-diagram__zoom-value {
+  width: 3rem;
+  font-size: .7rem;
+}
+
+.article-diagram--expanded {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  align-content: stretch;
+  gap: clamp(.55rem, 1.2vh, 1rem);
+  width: auto;
+  height: 100dvh;
+  max-height: 100dvh;
+  padding: clamp(.75rem, 2vw, 1.5rem);
+  overflow: hidden;
+  box-sizing: border-box;
+}
+.article-diagram--expanded .article-diagram__expanded-heading {
+  width: min(100%, 1440px);
+  min-height: 2.8rem;
+  margin: 0 auto;
+  padding: 0 .15rem;
+}
+.article-diagram--expanded .article-diagram__viewport {
+  display: block;
+  width: min(100%, 1440px);
+  height: 100%;
+  min-height: 0;
+  max-height: none;
+  margin: 0 auto;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+}
+.article-diagram--expanded .article-diagram__tools {
+  position: sticky;
+  top: .6rem;
+  float: none;
+  margin: .55rem .55rem -2.9rem auto;
+}
+.article-diagram--expanded .article-diagram__canvas {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100% !important;
+  min-width: 0 !important;
+  min-height: 100%;
+  margin: 0 auto;
+  padding: 2.9rem .75rem .75rem;
+  box-sizing: border-box;
+}
+.article-diagram--expanded .article-diagram__visual {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+  overflow: visible;
+}
+.article-diagram--expanded .article-diagram__visual svg {
+  display: block;
+  width: 100% !important;
+  height: auto !important;
+  max-width: 100% !important;
+  max-height: calc(100dvh - 13rem) !important;
+  min-width: 0 !important;
+  margin: auto;
+  object-fit: contain;
+}
+.article-diagram--expanded .diagram-explorer {
+  width: min(100%, 1440px);
+  max-height: min(29dvh, 260px);
+  margin: 0 auto;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+.article-diagram--expanded .diagram-explorer__steps {
+  grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+}
+.article-diagram--expanded .diagram-explorer__detail {
+  padding: .65rem .8rem;
+}
+.article-diagram--expanded figcaption {
+  display: none;
+}
+
+@media (max-width: 640px) {
+  .article-diagram__tools {
+    top: .4rem;
+    margin: .4rem .4rem -2.65rem auto;
+    min-height: 2.1rem;
+    opacity: .76;
+  }
+  .article-diagram__tools button {
+    width: 1.75rem;
+    height: 1.75rem;
+  }
+  .article-diagram--expanded {
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    gap: .45rem;
+    padding: .55rem;
+  }
+  .article-diagram--expanded .article-diagram__expanded-heading {
+    min-height: 2.35rem;
+    gap: .4rem;
+  }
+  .article-diagram--expanded .article-diagram__expanded-heading > span {
+    font-size: .52rem;
+  }
+  .article-diagram--expanded .article-diagram__expanded-heading strong {
+    font-size: .78rem;
+  }
+  .article-diagram--expanded .article-diagram__viewport {
+    width: 100%;
+  }
+  .article-diagram--expanded .article-diagram__canvas {
+    min-width: 0 !important;
+    padding: 2.6rem .25rem .5rem;
+  }
+  .article-diagram--expanded .article-diagram__visual svg {
+    max-height: calc(100dvh - 17rem) !important;
+  }
+  .article-diagram--expanded .diagram-explorer {
+    max-height: 34dvh;
+    padding: .6rem;
+  }
+  .article-diagram--expanded .diagram-explorer__steps {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (hover: none) {
+  .article-diagram__tools {
+    opacity: .82;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .article-diagram__tools {
+    transition: none;
+  }
+}
