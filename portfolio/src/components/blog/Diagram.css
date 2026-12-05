@@ -564,8 +564,8 @@
 .article-diagram--expanded .article-diagram__canvas {
   order: 1;
   flex: 0 0 auto;
-  width: max-content !important;
-  min-width: 560px !important;
+  width: 100%;
+  min-width: 0;
   max-width: none;
   min-height: 0;
   margin: 0 auto;
@@ -617,7 +617,7 @@
     width: 100%;
   }
   .article-diagram--expanded .article-diagram__canvas {
-    min-width: 500px !important;
+    min-width: 0;
     padding: .4rem;
   }
   .article-diagram--expanded .diagram-explorer {
