@@ -1,6 +1,6 @@
 # Technical Blog Publishing Workflow v1.1
 
-**Status:** Approved editorial and platform plan. This document records the decisions for publishing technical articles on DEV.to and Hashnode and surfacing them through the Personal-Portfolio Blog. It is a plan, not a claim that either platform integration or external publication is already live.
+**Status:** Approved editorial workflow. A private, bearer-protected DEV.to MCP endpoint is implemented under `portfolio/api/mcp.js`; it is not a claim that the endpoint is already connected to ChatGPT or that any article has been published. Hashnode discovery and the unified portfolio feed remain follow-up work.
 
 ## 1. Editorial identity and focus
 
@@ -75,11 +75,11 @@ DEV.to is the primary host and first platform to receive an approved article. Pr
 - references and further resources;
 - original authorship and a final editorial proofread.
 
-Use the official DEV.to API for retrieval. The authenticated account feed can be read through the articles API (for example, `GET /api/articles/me/all`). Keep the API key on the server. Never expose it in Vite client variables or browser requests.
+Use the official DEV.to API for retrieval and draft management. The Vercel serverless MCP endpoint at `portfolio/api/mcp.js` exposes profile, article-list, article-read, draft-create, draft-update, and explicitly confirmed publish tools. Draft creation always sends `published: false`; updating is limited to the authenticated account's unpublished drafts. Publishing requires `confirm_publish: true` and the exact phrase `PUBLISH <article_id>`. Keep `DEVTO_API_KEY` and `MCP_ACCESS_TOKEN` in Vercel server-side environment variables. Never expose either value in Vite client variables or browser requests. The endpoint currently uses static bearer authentication and does not yet implement OAuth 2.1 for ChatGPT custom connectors.
 
 ### Hashnode: secondary long-form engineering platform
 
-Adapt the approved article for Hashnode after the DEV.to publication is verified. Preserve the technical structure and depth while adapting title, description, tags, cover image, and publication metadata to Hashnode. Use Hashnode's GraphQL API for publication posts where available, with the publication RSS feed as a read fallback.
+Adapt the approved article for Hashnode after the DEV.to publication is verified. Preserve the technical structure and depth while adapting title, description, tags, cover image, and publication metadata to Hashnode. Use the public publication RSS feed for discovery. The current Hashnode account does not have Pro, so do not depend on Pro-gated GraphQL API access for this workflow. RSS is read-only and does not create or edit drafts.
 
 Set a canonical URL when a full copy is published on Hashnode and another platform remains the original source. Do not set a canonical URL that points to an unrelated or unavailable page. Record the canonical destination and verify it after publication.
 
@@ -167,7 +167,7 @@ Fetch platform data on the server, not directly from the browser. Cache normaliz
 - avoid logging API keys or full provider payloads;
 - return a predictable empty state when no published items exist.
 
-The current frontend is a Vite SPA deployed on Vercel and has no editorial API route yet. Implement the feed as a server-side endpoint compatible with the deployment environment (the initial implementation target is a Vercel serverless function under `portfolio/api/`). Do not put provider keys in `VITE_*` variables. Keep the existing contact Worker separate.
+The frontend is a Vite SPA deployed on Vercel. A server-side DEV.to MCP endpoint now exists at `/api/mcp`; the normalized public editorial feed at `/api/editorial/feed` remains a follow-up implementation. Keep provider keys server-side and never use `VITE_*` variables for secrets. Keep the existing contact Worker separate.
 
 ### Canonical and SEO rules
 
@@ -195,3 +195,11 @@ After an approved publication, report the platform, verified URL, publication da
 - Keep article cards linked to originals in the first integration phase.
 - Preserve the existing Blog UI; add source attribution and filters rather than redesigning it.
 - Do not claim API integration, caching, canonical configuration, or publication until it is implemented and verified.
+
+
+## 18. Implementation status
+
+- **Implemented in this repository:** authenticated DEV.to MCP route, account profile and article reads, draft creation, draft-only updates, and an explicitly confirmed publish operation.
+- **Requires Vercel configuration:** `DEVTO_API_KEY` and a strong `MCP_ACCESS_TOKEN` must be added as server-side environment variables before the endpoint accepts requests.
+- **Not implemented:** OAuth 2.1 for ChatGPT custom connector authentication, ChatGPT connection itself, Hashnode RSS adapter, normalized public feed endpoint, portfolio source filters, and automatic external publication.
+- **Not permitted:** publishing from a Git merge, deployment, or feed synchronization. A publication action must be separately requested and confirmed.
