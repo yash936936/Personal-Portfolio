@@ -214,3 +214,74 @@
   .diagram-explorer__controls button,
   .article-diagram__canvas { transition: none; }
 }
+
+/* Keep the figure toolbar pinned while the diagram itself scrolls. */
+.article-diagram__viewport {
+  position: relative;
+  isolation: isolate;
+}
+.article-diagram__tools {
+  position: sticky;
+  top: .55rem;
+  float: right;
+  margin: .55rem .35rem -2.55rem auto;
+  z-index: 5;
+}
+
+/* In expanded mode, fit the complete diagram into the available screen area. */
+.article-diagram--expanded {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) minmax(0, auto);
+  gap: .65rem;
+  overflow: hidden;
+}
+.article-diagram--expanded .article-diagram__viewport {
+  display: flex;
+  flex: initial;
+  width: min(100%, 1440px);
+  min-height: 0;
+  height: 100%;
+  max-height: none;
+  margin: 0 auto;
+  overflow: auto;
+}
+.article-diagram--expanded .article-diagram__canvas {
+  width: 100% !important;
+  min-width: 0 !important;
+  min-height: 100%;
+  margin: auto;
+}
+.article-diagram--expanded .article-diagram__visual {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 100%;
+}
+.article-diagram--expanded .article-diagram__visual svg {
+  width: 100% !important;
+  height: 100% !important;
+  max-width: 100% !important;
+  max-height: 100% !important;
+  object-fit: contain;
+}
+.article-diagram--expanded .diagram-explorer {
+  width: min(100%, 1440px);
+  max-height: 28vh;
+  margin: 0 auto;
+  overflow: auto;
+}
+.article-diagram--expanded .article-diagram__tools {
+  top: .55rem;
+}
+@media (max-width: 640px) {
+  .article-diagram__tools {
+    margin-top: .45rem;
+  }
+  .article-diagram--expanded {
+    grid-template-rows: auto minmax(0, 1fr) minmax(0, auto);
+  }
+  .article-diagram--expanded .diagram-explorer {
+    max-height: 34vh;
+  }
+}
