@@ -1,0 +1,19 @@
+.article-diagram { margin: 2rem 0; }
+.article-diagram__visual { overflow-x: auto; padding: 1rem; border: 1px solid var(--color-hairline); border-radius: 12px 12px 0 0; background: var(--color-surface-soft); }
+.article-diagram__visual svg { display: block; max-width: 100%; height: auto; margin: 0 auto; }
+.article-diagram figcaption { padding: .7rem 1rem; border: 1px solid var(--color-hairline); border-top: 0; border-radius: 0 0 12px 12px; color: var(--color-muted); font-size: .8rem; text-align: center; }
+.diagram-explorer { margin-top: .85rem; padding: 1.1rem; border: 1px solid var(--color-hairline); border-radius: 12px; background: var(--color-canvas); }
+.diagram-explorer__header, .diagram-explorer__controls { display: flex; align-items: center; justify-content: space-between; gap: .75rem; }
+.diagram-explorer__eyebrow, .diagram-explorer__detail > span { color: var(--color-muted); font-size: .65rem; font-weight: 650; letter-spacing: .12em; }
+.diagram-explorer__progress { margin-top: .2rem; color: var(--color-body); font-size: .82rem; }
+.diagram-explorer__controls button { width: 2rem; height: 2rem; border: 1px solid var(--color-hairline); border-radius: 50%; background: var(--color-surface-soft); color: var(--color-ink); }
+.diagram-explorer__controls button:disabled { cursor: not-allowed; opacity: .35; }
+.diagram-explorer__steps { display: flex; gap: .45rem; overflow-x: auto; padding: 1rem 0; }
+.diagram-explorer__step { flex: 0 0 auto; display: inline-flex; align-items: center; gap: .45rem; padding: .5rem .7rem; border: 1px solid var(--color-hairline); border-radius: 999px; background: transparent; color: var(--color-body); font-size: .76rem; white-space: nowrap; }
+.diagram-explorer__step span { color: var(--color-muted); font-family: var(--font-code); font-size: .65rem; }
+.diagram-explorer__step.is-active { border-color: var(--color-primary); background: var(--color-surface-soft); color: var(--color-ink); }
+.diagram-explorer__detail { padding: .9rem 1rem; border-left: 2px solid var(--color-primary); background: var(--color-surface-soft); }
+.diagram-explorer__detail h3 { margin: .25rem 0 .35rem; font-size: 1.2rem; }
+.diagram-explorer__detail p { color: var(--color-body); font-size: .9rem; line-height: 1.65; }
+@media (max-width: 640px) { .article-diagram__visual { padding: .5rem; } .diagram-explorer { padding: .85rem; } }
+@media (prefers-reduced-motion: no-preference) { .diagram-explorer__step, .diagram-explorer__controls button { transition: background .18s ease, border-color .18s ease, opacity .18s ease; } }

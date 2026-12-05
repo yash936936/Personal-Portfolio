@@ -1,4 +1,5 @@
 import { Diagram } from "../../src/components/blog/Diagram";
+import { MemoryTimeline } from "../../src/components/blog/MemoryTimeline";
 
 An AI agent can retrieve a highly relevant memory and still make the wrong decision. The memory may describe an earlier requirement, a superseded value, or a claim whose source deserves less trust. Finding similar text is only one part of remembering reliably.
 
@@ -16,6 +17,8 @@ Semantic similarity helps locate text that discusses the same subject. It does n
 
 Consider a project that initially uses PostgreSQL and later moves to MongoDB. A query about the current database may retrieve both statements. The older statement is still relevant to the project, but it is no longer the current answer.
 
+<MemoryTimeline />
+
 A reliable memory layer therefore needs more than a similarity score. It needs lifecycle rules, scope, provenance, and a way to represent relationships between facts.
 
 ## Model memory as connected, versioned information
@@ -26,7 +29,16 @@ A fact can identify an entity, an attribute, a value, and a validity start. A re
 
 This distinction matters. "The API uses MongoDB" describes a fact about a service. "The API depends on the identity service" describes a relationship between two entities. A relational question may require following that connection rather than retrieving only text that resembles the query.
 
-<Diagram title="AGM write and retrieval flow" chart="flowchart TD; A[Caller supplies structured memory] --> B[Core guards and validates]; B --> C[Append event to immutable log]; C --> D[Rebuildable node and edge views]; Q[Query and scope] --> E[Keyword and vector seeds]; D --> E; E --> F[Bounded graph expansion]; F --> G[Validity, trust and scope filters]; G --> H[Ranking and evidence sufficiency]; H --> I{Enough evidence?}; I -->|Yes| J[Return memory with provenance]; I -->|No| K[Abstain with reason]" />
+<Diagram title="AGM write and retrieval flow" chart="flowchart TD; A[Caller supplies structured memory] --> B[Core guards and validates]; B --> C[Append event to immutable log]; C --> D[Rebuildable node and edge views]; Q[Query and scope] --> E[Keyword and vector seeds]; D --> E; E --> F[Bounded graph expansion]; F --> G[Validity, trust and scope filters]; G --> H[Ranking and evidence sufficiency]; H --> I{Enough evidence?}; I -->|Yes| J[Return memory with provenance]; I -->|No| K[Abstain with reason]" steps={[
+  { title: "Structured input", detail: "The caller supplies a memory record with its entity, attribute, value and relevant metadata. AGM receives structured memory rather than extracting it from raw conversation text." },
+  { title: "Guard and validate", detail: "The core checks the incoming operation and applies the configured safety and scope rules before it can change stored state." },
+  { title: "Append an event", detail: "Accepted operations are recorded in the event log. The log preserves the sequence of changes instead of silently replacing earlier facts." },
+  { title: "Build query views", detail: "Node, edge, text-search and embedding structures are derived views. They support retrieval and can be rebuilt from the event history." },
+  { title: "Find seed candidates", detail: "A query and its scope produce keyword and vector candidates. These seeds give graph retrieval a bounded starting point." },
+  { title: "Expand relationships", detail: "The system follows bounded graph relationships from seed entities to add connected facts that may answer relational questions." },
+  { title: "Filter and rank", detail: "Validity, trust and scope checks remove unsuitable candidates before ranking and evidence-sufficiency checks." },
+  { title: "Return or abstain", detail: "Sufficient evidence is returned with provenance. If evidence is insufficient, AGM can abstain and provide a reason instead of guessing." }
+]} />
 
 The diagram shows the main path, not every API operation. The caller supplies structured memories; AGM does not call an LLM to extract them.
 
@@ -50,7 +62,14 @@ First, it creates candidate seeds using FTS5 keyword matching and vector similar
 
 Second, graph retrieval can expand from the seed entities through bounded, one-hop relationships. The system then applies validity and scope checks, ranks the candidates, checks whether the evidence is sufficient, and either returns the result or abstains.
 
-<Diagram title="Two-stage retrieval" chart="flowchart LR; A[Query] --> B[Keyword and vector seeds]; B --> C[Seed candidates]; C --> D[Bounded one-hop expansion]; D --> E[Filter and rank]; E --> F{Sufficient evidence?}; F -->|Yes| G[Return current candidates]; F -->|No| H[Abstain]" />
+<Diagram title="Two-stage retrieval" chart="flowchart LR; A[Query] --> B[Keyword and vector seeds]; B --> C[Seed candidates]; C --> D[Bounded one-hop expansion]; D --> E[Filter and rank]; E --> F{Sufficient evidence?}; F -->|Yes| G[Return current candidates]; F -->|No| H[Abstain]" steps={[
+  { title: "Query", detail: "The caller supplies a question together with tenant, project and temporal scope. Scope limits which memories are eligible." },
+  { title: "Seed retrieval", detail: "FTS5 keyword matching and vector similarity identify candidate memories. The default vector representation uses deterministic feature hashing." },
+  { title: "Seed candidates", detail: "The initial candidate set contains direct matches. Each candidate retains its identity and provenance for later checks." },
+  { title: "One-hop expansion", detail: "For relational questions, AGM follows bounded relationships from seed entities. This can add connected facts without an unrestricted graph traversal." },
+  { title: "Filter and rank", detail: "Validity, trust and scope rules are applied before candidates are ranked. Contested information remains withheld by default." },
+  { title: "Evidence decision", detail: "If the remaining evidence supports the request, current candidates are returned with route and provenance information. Otherwise the system abstains." }
+]} />
 
 The separation between seed retrieval and graph expansion makes the trade-off easier to inspect. Flat retrieval can find direct facts. Expansion can add connected entities for relational questions. More context is not automatically better, so expansion is bounded and the final stage checks whether the evidence supports an answer.
 
@@ -80,7 +99,7 @@ AGM's synthetic retrieval work tests cases such as paraphrased facts, stale valu
 
 The benchmark history shows why results need careful interpretation. Earlier runs exposed inconsistent handling of contested facts and entity hints. Subsequent changes addressed those behaviours and improved held-out relation wording. The benchmark documentation also records differences between hash features and spaCy word vectors, and warns that pooled scores depend on the generator's query mix.
 
-A later Batch 1 report recorded 50.7% unanswerable correctness, below the roadmap's 80% target. That means the evidence still points to a concrete weakness: deciding when the available information is insufficient. Synthetic results are useful for finding defects, but they do not establish performance on real user histories.
+An earlier Batch 1 evaluation recorded 50.7% unanswerable correctness, below the roadmap's 80% target. This historical result exposed a weakness in deciding when the available information is insufficient. It should not be interpreted as a measurement of the latest retrieval implementation. Synthetic results are useful for finding defects, but they do not establish performance on real user histories.
 
 A meaningful evaluation should measure more than retrieval hits. It should include stale-value leakage, correct abstention, entity confusion, contested-fact handling, scope isolation, and whether deleted information can reappear after a rebuild. Real-history evaluation also requires consent, de-identification, a frozen protocol, and aggregate-only reporting.
 
