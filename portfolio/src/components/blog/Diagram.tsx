@@ -156,7 +156,7 @@ export function Diagram({ chart, title = "Architecture diagram", steps = [] }: D
         </div>
         <div className="diagram-explorer__controls">
           <button type="button" onClick={() => move(-1)} disabled={activeStep === 0}>Previous</button>
-          <button type="button" onClick={() => move(1)} disabled={activeStep === steps.length - 1}>Next <span aria-hidden="true">→</span></button>
+          <button type="button" onClick={() => move(1)} disabled={activeStep === steps.length - 1}>Next</button>
         </div>
       </div>
       <div className="diagram-explorer__track" role="progressbar" aria-label="Walkthrough progress" aria-valuemin={1} aria-valuemax={steps.length} aria-valuenow={activeStep + 1}>
