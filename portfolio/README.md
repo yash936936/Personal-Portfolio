@@ -69,6 +69,7 @@ portfolio/
     │   ├── Home.tsx
     │   ├── Work.tsx
     │   ├── Blog.tsx
+    │   ├── Article.tsx
     │   ├── About.tsx
     │   └── Contact.tsx
     ├── App.tsx             # Route definitions and app shell
@@ -148,13 +149,30 @@ The Worker applies two Cloudflare Rate Limiting bindings: a 20-request-per-60-se
 
 The Origin allowlist constrains browser-origin requests. It is not authentication, because non-browser clients can forge an Origin header. Payload validation and rate limiting remain necessary.
 
-## Optional analytics
+## Analytics
+
+### Cloudflare Web Analytics
+
+Cloudflare Web Analytics is installed through the script in `index.html`. The site token is a public beacon identifier and is expected to appear in the page HTML. It is not an API secret.
+
+To configure or verify the site:
+
+1. Open **Cloudflare Dashboard → Analytics & Logs → Web Analytics**.
+2. Select the hostname registered for this portfolio.
+3. Confirm the manual JavaScript installation is active and that the hostname matches the production site.
+4. Visit the deployed portfolio and navigate between routes. Allow time for events to appear in the dashboard.
+
+The Vercel Content Security Policy in `vercel.json` permits the Cloudflare beacon script from `static.cloudflareinsights.com` and its analytics connection to `cloudflareinsights.com`. If Cloudflare changes its documented beacon endpoints, update the policy against the current [Cloudflare Web Analytics documentation](https://developers.cloudflare.com/web-analytics/).
+
+Cloudflare Web Analytics provides aggregate page-view, visitor, referrer and performance metrics. It does not require the site to be proxied through Cloudflare. Do not add the beacon a second time through a tag manager or another component.
+
+### Plausible Analytics
 
 Plausible Analytics is disabled unless `VITE_PLAUSIBLE_DOMAIN` is set at frontend build time. Use the exact domain registered in your Plausible site settings. The script loads once from the application shell and supports client-side route changes. No analytics secret is exposed in the frontend. The privacy notice describes this conditional setup.
 
 ## Security headers
 
-`vercel.json` applies a Content Security Policy and response headers for HSTS, Referrer Policy, content-type sniffing, framing, browser permissions and cross-origin opener isolation. The policy allows the Google Fonts, contact Worker, Cloudflare Turnstile and optional Plausible resources used by this site. Review it whenever a new external script, font, image or API is added.
+`vercel.json` applies a Content Security Policy and response headers for HSTS, Referrer Policy, content-type sniffing, framing, browser permissions and cross-origin opener isolation. The policy allows the Google Fonts, contact Worker, Cloudflare Turnstile, Cloudflare Web Analytics and optional Plausible resources used by this site. Review it whenever a new external script, font, image or API is added.
 
 ## Vercel deployment
 
