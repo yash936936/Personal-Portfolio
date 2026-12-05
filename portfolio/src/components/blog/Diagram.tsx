@@ -18,6 +18,17 @@ function normalizeLabel(value: string) {
   return value.replace(/\s+/g, " ").trim().toLowerCase();
 }
 
+function highlightNode(root: HTMLDivElement, step?: DiagramStep) {
+  const target = normalizeLabel(step?.focus ?? step?.title ?? "");
+  root.querySelectorAll<SVGGElement>(".node").forEach((node) => {
+    const label = normalizeLabel(node.textContent ?? "");
+    const active = Boolean(target && (label.includes(target) || target.includes(label)));
+    node.classList.toggle("is-current", active);
+    if (active) node.setAttribute("aria-current", "step");
+    else node.removeAttribute("aria-current");
+  });
+}
+
 export function Diagram({ chart, title = "Architecture diagram", steps = [] }: DiagramProps) {
   const host = useRef<HTMLDivElement>(null);
   const [error, setError] = useState(false);
@@ -59,6 +70,7 @@ export function Diagram({ chart, title = "Architecture diagram", steps = [] }: D
         const result = await mermaid.render(id, chart);
         if (!cancelled && host.current) {
           host.current.innerHTML = result.svg;
+          highlightNode(host.current, steps[activeStep]);
           setError(false);
         }
       } catch {
@@ -73,14 +85,7 @@ export function Diagram({ chart, title = "Architecture diagram", steps = [] }: D
   useEffect(() => {
     const root = host.current;
     if (!root) return;
-    const target = normalizeLabel(currentStep?.focus ?? currentStep?.title ?? "");
-    root.querySelectorAll<SVGGElement>(".node").forEach((node) => {
-      const label = normalizeLabel(node.textContent ?? "");
-      const active = Boolean(target && (label.includes(target) || target.includes(label)));
-      node.classList.toggle("is-current", active);
-      if (active) node.setAttribute("aria-current", "step");
-      else node.removeAttribute("aria-current");
-    });
+    highlightNode(root, currentStep);
   }, [activeStep, currentStep, error]);
 
   const move = (direction: -1 | 1) => {
