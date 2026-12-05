@@ -40,8 +40,6 @@ export function Diagram({ chart, title = "Architecture diagram", steps = [] }: D
     return () => { cancelled = true; };
   }, [chart]);
 
-  useEffect(() => setActiveStep(0), [chart]);
-
   const currentStep = steps[activeStep];
 
   return <figure className="article-diagram">
