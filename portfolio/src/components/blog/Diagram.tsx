@@ -16,7 +16,7 @@ interface DiagramProps {
 let configured = false;
 
 function normalizeLabel(value: string) {
-  return value.replace(/\s+/g, " ").trim().toLowerCase();
+  return value.replace(/\\s+/g, " ").trim().toLowerCase();
 }
 
 function highlightNode(root: HTMLDivElement, step?: DiagramStep) {
@@ -30,11 +30,13 @@ function highlightNode(root: HTMLDivElement, step?: DiagramStep) {
   });
 }
 
-export function Diagram({ chart, title = "Architecture diagram", steps = [], size }: DiagramProps) {
+export function Diagram({ chart, title = "Architecture diagram", steps = [] }: DiagramProps) {
   const host = useRef<HTMLDivElement>(null);
   const [error, setError] = useState(false);
   const [activeStep, setActiveStep] = useState(0);
   const [renderVersion, setRenderVersion] = useState(0);
+  const [zoom, setZoom] = useState(1);
+  const [expanded, setExpanded] = useState(false);
   const currentStep = steps[activeStep];
 
   useEffect(() => {
@@ -90,12 +92,43 @@ export function Diagram({ chart, title = "Architecture diagram", steps = [], siz
     highlightNode(root, currentStep);
   }, [activeStep, currentStep, error, renderVersion]);
 
+  useEffect(() => {
+    if (!expanded) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setExpanded(false);
+    };
+    document.addEventListener("keydown", onKeyDown);
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.removeEventListener("keydown", onKeyDown);
+      document.body.style.overflow = "";
+    };
+  }, [expanded]);
+
   const move = (direction: -1 | 1) => {
     setActiveStep((step) => Math.min(steps.length - 1, Math.max(0, step + direction)));
   };
+  const changeZoom = (amount: number) => {
+    setZoom((value) => Math.min(1.8, Math.max(0.7, Math.round((value + amount) * 100) / 100)));
+  };
+  const visual = (
+    <div className="article-diagram__viewport">
+      <div className="article-diagram__canvas" style={{ width: `${zoom * 100}%`, minWidth: `${440 * zoom}px` }}>
+        <div className="article-diagram__visual" ref={host} role="img" aria-label={title} />
+      </div>
+      <div className="article-diagram__tools" role="group" aria-label="Diagram display controls">
+        <button type="button" onClick={() => changeZoom(-0.1)} disabled={zoom <= 0.7} aria-label="Zoom out" title="Zoom out">−</button>
+        <button type="button" className="article-diagram__zoom-value" onClick={() => setZoom(1)} aria-label="Reset zoom" title="Reset zoom">{Math.round(zoom * 100)}%</button>
+        <button type="button" onClick={() => changeZoom(0.1)} disabled={zoom >= 1.8} aria-label="Zoom in" title="Zoom in">+</button>
+        <span className="article-diagram__tool-divider" />
+        <button type="button" onClick={() => setExpanded((value) => !value)} aria-label={expanded ? "Close expanded diagram" : "Expand diagram"} title={expanded ? "Close expanded view" : "Expand diagram"}>{expanded ? "×" : "⤢"}</button>
+      </div>
+    </div>
+  );
 
-  return <figure className={`article-diagram${size ? ` article-diagram--${size}` : ""}`}>
-    <div className="article-diagram__visual" ref={host} role="img" aria-label={title} />
+  return <figure className={`article-diagram${expanded ? " article-diagram--expanded" : ""}`}>
+    {expanded && <div className="article-diagram__expanded-heading"><span>FIGURE VIEW</span><strong>{title}</strong><button type="button" onClick={() => setExpanded(false)} aria-label="Close expanded diagram">Close <span aria-hidden="true">×</span></button></div>}
+    {visual}
     {error && <figcaption>Diagram could not be rendered. The walkthrough below still explains the workflow.</figcaption>}
     {!error && <figcaption><span>FIGURE</span>{title}</figcaption>}
     {steps.length > 0 && <section className="diagram-explorer" aria-label={`Explore ${title}`}>
