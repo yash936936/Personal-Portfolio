@@ -34,4 +34,8 @@ Keep diagrams focused on one question. Name the important stages and show decisi
 
 The article layout builds its table of contents from second-level headings. Give headings specific names that describe the section's actual question or purpose.
 
-Run `npm run generate:editorial` after changing publication metadata. The build runs this step automatically.
+## External publishing
+
+The approved platform plan is documented in [Technical Blog Publishing Workflow v1.1](../../../docs/technical-blog-publishing-workflow.md). DEV.to is the primary host, Hashnode is secondary, and LinkedIn is distribution only. External platforms remain the sources of truth; the portfolio's first integration phase displays normalized metadata and links to original articles. Human approval is required before publication.
+
+Run `npm run generate:editorial` after changing local publication metadata. The build runs this step automatically.
