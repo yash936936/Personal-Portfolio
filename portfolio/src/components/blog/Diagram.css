@@ -369,11 +369,7 @@
   margin: .55rem .55rem -2.9rem auto;
 }
 .article-diagram--expanded .article-diagram__canvas {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 100% !important;
-  min-width: 0 !important;
+  display: block;
   min-height: 100%;
   margin: 0 auto;
   padding: 2.9rem .75rem .75rem;
@@ -628,4 +624,21 @@
 }
 @media (hover: none) {
   .article-diagram__tools { opacity: .76; }
+}
+
+
+/* Keep controls attached to the viewport even during horizontal diagram panning. */
+.article-diagram__tools {
+  position: sticky;
+  right: .7rem;
+  bottom: .7rem;
+  margin-left: auto;
+}
+.article-diagram--expanded .article-diagram__tools {
+  right: .75rem;
+  bottom: .75rem;
+}
+@media (max-width: 640px) {
+  .article-diagram__tools { right: .45rem; }
+  .article-diagram--expanded .article-diagram__tools { right: .45rem; }
 }
