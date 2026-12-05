@@ -33,11 +33,8 @@ export function Diagram({ chart, title = "Architecture diagram", steps = [] }: D
   const host = useRef<HTMLDivElement>(null);
   const [error, setError] = useState(false);
   const [activeStep, setActiveStep] = useState(0);
+  const [renderVersion, setRenderVersion] = useState(0);
   const currentStep = steps[activeStep];
-  const stepsRef = useRef(steps);
-  const activeStepRef = useRef(activeStep);
-  stepsRef.current = steps;
-  activeStepRef.current = activeStep;
 
   useEffect(() => {
     let cancelled = false;
@@ -74,7 +71,7 @@ export function Diagram({ chart, title = "Architecture diagram", steps = [] }: D
         const result = await mermaid.render(id, chart);
         if (!cancelled && host.current) {
           host.current.innerHTML = result.svg;
-          highlightNode(host.current, stepsRef.current[activeStepRef.current]);
+          setRenderVersion((version) => version + 1);
           setError(false);
         }
       } catch {
@@ -90,7 +87,7 @@ export function Diagram({ chart, title = "Architecture diagram", steps = [] }: D
     const root = host.current;
     if (!root) return;
     highlightNode(root, currentStep);
-  }, [activeStep, currentStep, error]);
+  }, [activeStep, currentStep, error, renderVersion]);
 
   const move = (direction: -1 | 1) => {
     setActiveStep((step) => Math.min(steps.length - 1, Math.max(0, step + direction)));
