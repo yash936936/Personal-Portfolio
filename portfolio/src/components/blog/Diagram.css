@@ -11,6 +11,8 @@
   scrollbar-width: thin;
 }
 .article-diagram__visual svg { display: block; width: 100%; max-width: 100%; height: auto; min-width: 560px; margin: 0 auto; overflow: visible; }
+.article-diagram--compact .article-diagram__visual svg { max-width: 680px; }
+.article-diagram--large .article-diagram__visual svg { max-width: 1180px; min-width: 700px; }
 .article-diagram__visual .node rect,
 .article-diagram__visual .node polygon,
 .article-diagram__visual .node circle,
@@ -106,6 +108,8 @@
 @media (max-width: 640px) {
   .article-diagram__visual { padding: .65rem; border-radius: 13px; }
   .article-diagram__visual svg { min-width: 520px; }
+  .article-diagram--compact .article-diagram__visual svg { min-width: 460px; }
+  .article-diagram--large .article-diagram__visual svg { min-width: 700px; }
   .diagram-explorer { padding: .9rem; border-radius: 13px; }
   .diagram-explorer__steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .diagram-explorer__detail { grid-template-columns: 1fr; gap: .35rem; }
