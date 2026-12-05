@@ -174,6 +174,51 @@ Plausible Analytics is disabled unless `VITE_PLAUSIBLE_DOMAIN` is set at fronten
 
 `vercel.json` applies a Content Security Policy and response headers for HSTS, Referrer Policy, content-type sniffing, framing, browser permissions and cross-origin opener isolation. The policy allows the Google Fonts, contact Worker, Cloudflare Turnstile, Cloudflare Web Analytics and optional Plausible resources used by this site. Review it whenever a new external script, font, image or API is added.
 
+## DEV.to MCP server
+
+The Vercel serverless endpoint at `/api/mcp` exposes an authenticated, stateless MCP server for the DEV.to account. It uses the official DEV.to REST API and the Streamable HTTP JSON-RPC transport. No MCP SDK or additional runtime dependency is required.
+
+### Tools
+
+- `devto_get_profile`: read the authenticated DEV.to profile.
+- `devto_list_articles`: list all, published, or unpublished articles.
+- `devto_get_article`: read an article belonging to the authenticated account.
+- `devto_create_draft`: create an article with `published: false`.
+- `devto_update_draft`: update an owned unpublished draft only.
+- `devto_publish_article`: publish an owned draft only when the caller supplies `confirm_publish: true` and the exact phrase `PUBLISH <article_id>`.
+
+There is no delete tool. The update tool rejects published articles. Draft creation never publishes implicitly.
+
+### Vercel environment variables
+
+Set both variables in **Vercel → Project → Settings → Environment Variables** for Production and Preview as needed:
+
+| Variable | Purpose |
+| --- | --- |
+| `DEVTO_API_KEY` | Private DEV.to API key used only by the server |
+| `MCP_ACCESS_TOKEN` | Long random bearer token required by MCP clients |
+
+Generate a unique token locally, for example with `openssl rand -hex 32`. Do not commit either value, add a `VITE_` prefix, or paste the token into source files. Redeploy after setting the variables. The endpoint returns HTTP 503 until both credentials are configured and HTTP 401 for a missing or invalid bearer token.
+
+### MCP endpoint
+
+After deployment, the endpoint is:
+
+```text
+https://yash-malik.vercel.app/api/mcp
+```
+
+It accepts authenticated MCP JSON-RPC POST requests. The current endpoint uses a static bearer token for clients that support bearer-token authentication. It does not yet implement OAuth 2.1 authorization; ChatGPT custom connector availability and authentication requirements depend on the ChatGPT plan and connector support. A bearer token alone should not be treated as a completed ChatGPT connection.
+
+### Security notes
+
+- Keep `DEVTO_API_KEY` and `MCP_ACCESS_TOKEN` in Vercel server-side environment variables only.
+- The MCP route compares bearer tokens using a constant-time comparison.
+- DEV.to requests use a bounded timeout and never return the API key.
+- Article changes are restricted to the authenticated account's own drafts.
+- Publishing requires a separate explicit confirmation phrase.
+- Do not expose this endpoint without setting a strong `MCP_ACCESS_TOKEN`.
+
 ## Vercel deployment
 
 The frontend is a Vite single-page application. The `vercel.json` file rewrites nested browser-history routes to `index.html` so direct visits and refreshes reach React Router. In Vercel, configure:

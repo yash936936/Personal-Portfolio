@@ -1,13 +1,72 @@
-import { Suspense } from "react";
+import { Suspense, useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import PageHeader from "../PageHeader";
 import ScrollProgress from "../ScrollProgress";
 import type { ArticleRecord } from "../../data/articles";
 
 interface ArticleLayoutProps { article: ArticleRecord; }
+interface ArticleSection { id: string; title: string; }
+
+function headingId(value: string) {
+  return value
+    .toLowerCase()
+    .normalize("NFKD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "");
+}
 
 export default function ArticleLayout({ article }: ArticleLayoutProps) {
   const Content = article.Content;
+  const contentRef = useRef<HTMLDivElement>(null);
+  const [sections, setSections] = useState<ArticleSection[]>([]);
+
+  useEffect(() => {
+    const root = contentRef.current;
+    if (!root) return;
+
+    const updateSections = () => {
+      const usedIds = new Set<string>();
+      const nextSections = Array.from(root.querySelectorAll("h2"))
+        .map((heading) => {
+          const title = heading.textContent?.trim() ?? "";
+          if (!title) return null;
+
+          const baseId = heading.id || headingId(title) || "section";
+          let id = baseId;
+          let suffix = 2;
+          while (usedIds.has(id)) {
+            id = `${baseId}-${suffix}`;
+            suffix += 1;
+          }
+          usedIds.add(id);
+          if (heading.id !== id) heading.id = id;
+          return { id, title };
+        })
+        .filter((section): section is ArticleSection => section !== null);
+
+      setSections((current) => {
+        if (
+          current.length === nextSections.length &&
+          current.every((section, index) =>
+            section.id === nextSections[index]?.id &&
+            section.title === nextSections[index]?.title
+          )
+        ) return current;
+        return nextSections;
+      });
+    };
+
+    const observer = new MutationObserver(updateSections);
+    observer.observe(root, { childList: true, subtree: true, characterData: true });
+    const frame = window.requestAnimationFrame(updateSections);
+
+    return () => {
+      window.cancelAnimationFrame(frame);
+      observer.disconnect();
+    };
+  }, [article.slug]);
+
   return <div className="blog-page">
     <ScrollProgress />
     <PageHeader eyebrow={article.category} title={article.title} sub={article.excerpt} />
@@ -16,7 +75,13 @@ export default function ArticleLayout({ article }: ArticleLayoutProps) {
         <Link to="/">Home</Link><span aria-hidden="true">/</span><Link to="/blog">Blog</Link><span aria-hidden="true">/</span><span aria-current="page">{article.title}</span>
       </nav>
       <div className="blog-article__meta"><span>{article.readingTime}</span>{article.tags.map((tag) => <span key={tag}>{tag}</span>)}</div>
-      <div className="blog-article__content">
+      {sections.length > 2 && <nav className="blog-article__toc" aria-label="On this page">
+        <span>On this page</span>
+        <ol>
+          {sections.map((section) => <li key={section.id}><a href={`#${section.id}`}>{section.title}</a></li>)}
+        </ol>
+      </nav>}
+      <div className="blog-article__content" id="article-content" ref={contentRef}>
         <Suspense fallback={<p role="status">Loading article…</p>}>
           <Content />
         </Suspense>
@@ -29,5 +94,3 @@ export default function ArticleLayout({ article }: ArticleLayoutProps) {
     </article>
   </div>;
 }
-
-

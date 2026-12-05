@@ -5,6 +5,12 @@
     <link>https://personal-portfolio-yashmalik.vercel.app/blog</link>
     <description>Technical writing on AI systems and engineering.</description>
     <language>en</language>
-
+    <item>
+      <title>Why AI Agent Memory Needs More Than Semantic Search</title>
+      <link>https://personal-portfolio-yashmalik.vercel.app/blog/why-agent-memory-needs-more-than-semantic-search</link>
+      <guid>https://personal-portfolio-yashmalik.vercel.app/blog/why-agent-memory-needs-more-than-semantic-search</guid>
+      <description>An agent can retrieve a relevant memory and still make the wrong decision. Reliable memory must account for changing facts, relationships, provenance and uncertainty.</description>
+      <category>Agentic systems</category>
+    </item>
   </channel>
 </rss>
