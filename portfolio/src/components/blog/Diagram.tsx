@@ -46,7 +46,7 @@ export function Diagram({ chart, title = "Architecture diagram", steps = [], siz
         theme: "base",
         themeVariables: {
           fontFamily: "inherit",
-          fontSize: "14px",
+          fontSize: "13px",
           primaryColor: "#edf5f3",
           primaryTextColor: "#203b38",
           primaryBorderColor: "#9abbb2",
@@ -61,7 +61,7 @@ export function Diagram({ chart, title = "Architecture diagram", steps = [], siz
           clusterBkg: "#f3f6f3",
           clusterBorder: "#d1ddd8",
         },
-        flowchart: { curve: "basis", htmlLabels: true, nodeSpacing: 42, rankSpacing: 52, padding: 18 },
+        flowchart: { curve: "basis", htmlLabels: true, nodeSpacing: 34, rankSpacing: 42, padding: 13 },
       });
       configured = true;
     }
