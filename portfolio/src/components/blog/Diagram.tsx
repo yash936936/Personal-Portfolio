@@ -21,17 +21,20 @@ function normalizeLabel(value: string) {
 
 function highlightNode(root: HTMLDivElement, step?: DiagramStep) {
   const target = normalizeLabel(step?.focus ?? step?.title ?? "");
-  root.querySelectorAll<SVGGElement>(".node").forEach((node) => {
+  const nodes = Array.from(root.querySelectorAll<SVGGElement>(".node"));
+  nodes.forEach((node) => {
     const label = normalizeLabel(node.textContent ?? "");
     const active = Boolean(target && (label.includes(target) || target.includes(label)));
     node.classList.toggle("is-current", active);
     if (active) node.setAttribute("aria-current", "step");
     else node.removeAttribute("aria-current");
   });
+  return nodes.find((node) => node.classList.contains("is-current")) ?? null;
 }
 
 export function Diagram({ chart, title = "Architecture diagram", steps = [] }: DiagramProps) {
   const host = useRef<HTMLDivElement>(null);
+  const viewport = useRef<HTMLDivElement>(null);
   const [error, setError] = useState(false);
   const [activeStep, setActiveStep] = useState(0);
   const [renderVersion, setRenderVersion] = useState(0);
@@ -88,8 +91,21 @@ export function Diagram({ chart, title = "Architecture diagram", steps = [] }: D
 
   useEffect(() => {
     const root = host.current;
-    if (!root) return;
-    highlightNode(root, currentStep);
+    const scrollport = viewport.current;
+    if (!root || !scrollport) return;
+    const activeNode = highlightNode(root, currentStep);
+    if (!activeNode) return;
+    requestAnimationFrame(() => {
+      const nodeRect = activeNode.getBoundingClientRect();
+      const viewportRect = scrollport.getBoundingClientRect();
+      const top = scrollport.scrollTop + nodeRect.top - viewportRect.top - (scrollport.clientHeight - nodeRect.height) / 2;
+      const left = scrollport.scrollLeft + nodeRect.left - viewportRect.left - (scrollport.clientWidth - nodeRect.width) / 2;
+      scrollport.scrollTo({
+        top: Math.max(0, top),
+        left: Math.max(0, left),
+        behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
+      });
+    });
   }, [activeStep, currentStep, error, renderVersion]);
 
   useEffect(() => {
@@ -112,10 +128,7 @@ export function Diagram({ chart, title = "Architecture diagram", steps = [] }: D
     setZoom((value) => Math.min(1.8, Math.max(0.7, Math.round((value + amount) * 100) / 100)));
   };
   const visual = (
-    <div className="article-diagram__viewport">
-      <div className="article-diagram__canvas" style={{ width: `${zoom * 100}%`, minWidth: `${440 * zoom}px` }}>
-        <div className="article-diagram__visual" ref={host} role="img" aria-label={title} />
-      </div>
+    <div className="article-diagram__viewport" ref={viewport}>
       <div className="article-diagram__tools" role="group" aria-label="Diagram display controls">
         <button type="button" onClick={() => changeZoom(-0.1)} disabled={zoom <= 0.7} aria-label="Zoom out" title="Zoom out">−</button>
         <button type="button" className="article-diagram__zoom-value" onClick={() => setZoom(1)} aria-label="Reset zoom" title="Reset zoom">{Math.round(zoom * 100)}%</button>
@@ -123,6 +136,10 @@ export function Diagram({ chart, title = "Architecture diagram", steps = [] }: D
         <span className="article-diagram__tool-divider" />
         <button type="button" onClick={() => setExpanded((value) => !value)} aria-label={expanded ? "Close expanded diagram" : "Expand diagram"} title={expanded ? "Close expanded view" : "Expand diagram"}>{expanded ? "×" : "⤢"}</button>
       </div>
+      <div className="article-diagram__canvas" style={{ width: `${zoom * 100}%`, minWidth: `${440 * zoom}px` }}>
+        <div className="article-diagram__visual" ref={host} role="img" aria-label={title} />
+      </div>
+
     </div>
   );
 
