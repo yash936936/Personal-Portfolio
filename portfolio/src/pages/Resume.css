@@ -1,2 +1,35 @@
-.resume-page{min-height:100vh;background:var(--color-canvas)}.resume-page__actions{display:flex;justify-content:flex-end;max-width:var(--container-max);margin:auto;padding:calc(var(--nav-height) + 1rem) var(--container-pad) 0}.resume-page__actions button{padding:.6rem .9rem;border:0;border-radius:999px;background:var(--color-primary);color:white;font-size:.72rem;font-weight:700}.resume-document{max-width:900px;padding-bottom:5rem}.resume-document section{padding:1.4rem 0;border-top:1px solid var(--color-hairline)}.resume-document h2{margin-bottom:.8rem;font-size:1.5rem}.resume-document p{color:var(--color-body);font-size:.82rem;line-height:1.7}.resume-entry{display:flex;justify-content:space-between;gap:1rem;padding:.8rem 0;border-top:1px solid var(--color-hairline-soft)}.resume-entry h3,.resume-project h3{font-size:1rem}.resume-entry time{flex-shrink:0;color:var(--color-muted);font-size:.7rem}.resume-project{padding:.8rem 0;border-top:1px solid var(--color-hairline-soft)}.resume-project p{margin:.3rem 0}.resume-project span,.resume-project a{display:block;margin-top:.3rem;color:var(--color-muted);font-size:.65rem;overflow-wrap:anywhere}.resume-project a{color:var(--color-primary-active)}@media print{@page{size:A4;margin:14mm}.nav,.footer,.scroll-progress,.resume-page__actions{display:none!important}.resume-page{background:#fff}.resume-document{max-width:none;padding:0}.resume-document section{break-inside:avoid;padding:10px 0}.resume-document h2{font-size:15pt}.resume-entry h3,.resume-project h3{font-size:10pt}.resume-document p{font-size:8.5pt}.resume-page .page-header{padding:0!important}.resume-page .page-header__title{font-size:30pt!important}}
-@media(max-width:600px){.resume-entry{flex-direction:column;gap:.25rem}}
+.resume-page{min-height:100vh;background:var(--color-canvas)}
+.resume-page__actions{display:flex;justify-content:flex-end;max-width:var(--container-max);margin:auto;padding:calc(var(--nav-height) + 1rem) var(--container-pad) 0}
+.resume-page__actions button{padding:.65rem 1rem;border:0;border-radius:999px;background:var(--color-primary);color:#fff;font-size:.72rem;font-weight:700;cursor:pointer}
+.resume-document{max-width:900px;padding-bottom:5rem}
+.resume-document section{padding:1.5rem 0;border-top:1px solid var(--color-hairline)}
+.resume-document h2{margin-bottom:1rem;font-size:1.45rem}
+.resume-document p{color:var(--color-body);font-size:.82rem;line-height:1.75}
+.resume-contact{margin-top:.6rem}
+.resume-links{display:flex;flex-wrap:wrap;gap:1rem;margin-top:.35rem}
+.resume-links a{color:var(--color-primary-active);font-size:.78rem}
+.resume-entry{padding:.85rem 0;border-top:1px solid var(--color-hairline-soft)}
+.resume-entry__heading{display:flex;justify-content:space-between;gap:1rem}
+.resume-entry h3,.resume-project h3{font-size:1rem;font-weight:600}
+.resume-entry time{flex-shrink:0;color:var(--color-muted);font-size:.72rem}
+.resume-entry ul,.resume-project ul{display:grid;gap:.35rem;margin:.7rem 0 0;padding-left:1.15rem}
+.resume-entry li,.resume-project li{color:var(--color-body);font-size:.78rem;line-height:1.65}
+.resume-project{padding:1rem 0;border-top:1px solid var(--color-hairline-soft)}
+.resume-project p{margin:.5rem 0}
+.resume-project__stack{font-size:.72rem!important;color:var(--color-muted)!important}
+.resume-skills{display:grid;gap:.6rem}
+.resume-skills p{margin:0}
+.resume-skills strong{color:var(--color-ink)}
+@media print{
+ @page{size:A4;margin:13mm}
+ .nav,.footer,.scroll-progress,.resume-page__actions{display:none!important}
+ .resume-page{background:#fff;color:#171715}
+ .resume-document{max-width:none;padding:0}
+ .resume-document section{break-inside:avoid;padding:10px 0}
+ .resume-document h2{font-size:14pt}
+ .resume-entry h3,.resume-project h3{font-size:10pt}
+ .resume-document p,.resume-entry li,.resume-project li{font-size:8.3pt}
+ .resume-page .page-header{padding:0!important}
+ .resume-page .page-header__title{font-size:30pt!important}
+}
+@media(max-width:600px){.resume-entry__heading{flex-direction:column;gap:.25rem}.resume-entry time{order:-1}}
