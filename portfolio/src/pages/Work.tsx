@@ -5,6 +5,7 @@ import ContactBand from "../components/sections/ContactBand";
 import Reveal from "../components/Reveal";
 import { projects } from "../data/content";
 import { projectDetails } from "../data/projectDetails";
+import { GitHubActivity } from "../components/GitHubActivity";
 import "./Work.css";
 
 const featuredSlugs = ["agm", "sysdesign-ai", "coding-harness"];
@@ -79,6 +80,7 @@ export default function Work() {
       <section className="work-featured" aria-label="Featured projects">
         {featuredProjects.map((project, index) => <FeaturedProject key={project.slug} slug={project.slug} index={index} />)}
       </section>
+      <GitHubActivity projects={featuredProjects} />
       <section className="work-others" id="other-work" aria-labelledby="other-work-title">
         <header className="work-others__header"><p className="work-eyebrow">More projects</p><h2 id="other-work-title">Other work</h2></header>
         <div className="work-others__list">
