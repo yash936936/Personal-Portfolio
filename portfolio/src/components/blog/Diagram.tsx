@@ -5,6 +5,16 @@ interface DiagramStep {
   title: string;
   detail: string;
   focus?: string;
+  nodeId?: string;
+  inputs?: string[];
+  outputs?: string[];
+}
+interface NodeInspection {
+  id: string;
+  label: string;
+  description: string;
+  inputs: string[];
+  outputs: string[];
 }
 interface DiagramProps {
   chart: string;
@@ -39,6 +49,7 @@ export function Diagram({ chart, title = "Architecture diagram", steps = [] }: D
   const [renderVersion, setRenderVersion] = useState(0);
   const [zoom, setZoom] = useState(1);
   const [expanded, setExpanded] = useState(false);
+  const [selectedNode, setSelectedNode] = useState<NodeInspection | null>(null);
   const currentStep = steps[activeStep];
 
   useEffect(() => {
@@ -93,6 +104,12 @@ export function Diagram({ chart, title = "Architecture diagram", steps = [] }: D
     const scrollport = viewport.current;
     if (!root || !scrollport) return;
     const activeNode = highlightNode(root, currentStep);
+    root.querySelectorAll<SVGElement>(".edgePath, .edgeLabel").forEach((edge) => {
+      const id = edge.id.toLowerCase();
+      const focus = (currentStep?.nodeId ?? currentStep?.focus ?? currentStep?.title ?? "").toLowerCase().replace(/[^a-z0-9]/g, "");
+      const related = Boolean(focus && id.replace(/[^a-z0-9]/g, "").includes(focus));
+      edge.classList.toggle("is-flow-active", related);
+    });
     if (!activeNode) return;
     requestAnimationFrame(() => {
       const nodeRect = activeNode.getBoundingClientRect();
@@ -106,6 +123,65 @@ export function Diagram({ chart, title = "Architecture diagram", steps = [] }: D
       });
     });
   }, [activeStep, currentStep, error, renderVersion]);
+
+
+  useEffect(() => {
+    const root = host.current;
+    const scrollport = viewport.current;
+    if (!root || !scrollport) return;
+    const onNodeClick = (event: Event) => {
+      const target = event.target;
+      if (!(target instanceof Element)) return;
+      const node = target.closest<SVGGElement>(".node");
+      if (!node || !root.contains(node)) return;
+      const label = (node.textContent ?? "").replace(/\\s+/g, " ").trim();
+      if (!label) return;
+      root.querySelectorAll(".node").forEach((item) => item.classList.remove("is-selected"));
+      node.classList.add("is-selected");
+      const step = steps.find((item) => {
+        const focus = (item.nodeId ?? item.focus ?? item.title).toLowerCase();
+        return label.toLowerCase().includes(focus) || focus.includes(label.toLowerCase());
+      });
+      setSelectedNode({
+        id: node.id || label,
+        label,
+        description: step?.detail ?? "This component is part of the system shown in the diagram. Select a workflow step to see its role in the complete execution path.",
+        inputs: step?.inputs ?? [],
+        outputs: step?.outputs ?? [],
+      });
+    };
+    root.addEventListener("click", onNodeClick);
+    const onPointerDown = (event: PointerEvent) => {
+      if (event.button !== 0 || (event.target as Element).closest("button")) return;
+      const startX = event.clientX;
+      const startY = event.clientY;
+      const startLeft = scrollport.scrollLeft;
+      const startTop = scrollport.scrollTop;
+      let moved = false;
+      const onMove = (moveEvent: PointerEvent) => {
+        const dx = moveEvent.clientX - startX;
+        const dy = moveEvent.clientY - startY;
+        if (Math.abs(dx) + Math.abs(dy) > 4) moved = true;
+        if (moved) {
+          scrollport.scrollLeft = startLeft - dx;
+          scrollport.scrollTop = startTop - dy;
+          scrollport.classList.add("is-panning");
+        }
+      };
+      const onUp = () => {
+        scrollport.classList.remove("is-panning");
+        window.removeEventListener("pointermove", onMove);
+        window.removeEventListener("pointerup", onUp);
+      };
+      window.addEventListener("pointermove", onMove);
+      window.addEventListener("pointerup", onUp, { once: true });
+    };
+    scrollport.addEventListener("pointerdown", onPointerDown);
+    return () => {
+      root.removeEventListener("click", onNodeClick);
+      scrollport.removeEventListener("pointerdown", onPointerDown);
+    };
+  }, [renderVersion, steps]);
 
   useEffect(() => {
     if (!expanded) return;
@@ -173,6 +249,14 @@ export function Diagram({ chart, title = "Architecture diagram", steps = [] }: D
           <span className="diagram-explorer__step-title">{step.title}</span>
         </button>)}
       </div>
+      {selectedNode && <aside className="diagram-explorer__inspection" aria-live="polite">
+        <div><span className="diagram-explorer__detail-index">COMPONENT INSPECTOR</span><h3>{selectedNode.label}</h3><p>{selectedNode.description}</p></div>
+        {(selectedNode.inputs.length > 0 || selectedNode.outputs.length > 0) && <div className="diagram-explorer__io">
+          {selectedNode.inputs.length > 0 && <div><strong>Inputs</strong><ul>{selectedNode.inputs.map((item) => <li key={item}>{item}</li>)}</ul></div>}
+          {selectedNode.outputs.length > 0 && <div><strong>Outputs</strong><ul>{selectedNode.outputs.map((item) => <li key={item}>{item}</li>)}</ul></div>}
+        </div>}
+        <button type="button" onClick={() => { setSelectedNode(null); host.current?.querySelectorAll(".node").forEach((node) => node.classList.remove("is-selected")); }}>Clear selection</button>
+      </aside>}
       {currentStep && <div className="diagram-explorer__detail" aria-live="polite" aria-atomic="true">
         <span className="diagram-explorer__detail-index">STEP {String(activeStep + 1).padStart(2, "0")}</span>
         <div><h3>{currentStep.title}</h3><p>{currentStep.detail}</p></div>
