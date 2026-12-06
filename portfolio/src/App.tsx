@@ -7,6 +7,7 @@ import { useScrollToTop } from "./hooks/useScrollToTop";
 import Home from "./pages/Home";
 import Work from "./pages/Work";
 import ProjectDetail from "./pages/ProjectDetail";
+import ProjectCompare from "./pages/ProjectCompare";
 import Blog from "./pages/Blog";
 import NotFound from "./pages/NotFound";
 import ServiceAI from "./pages/ServiceAI";
@@ -27,6 +28,7 @@ function Shell() {
     <Routes>
       <Route path="/" element={<Home />} />
       <Route path="/work" element={<Work />} />
+      <Route path="/work/compare" element={<ProjectCompare />} />
       <Route path="/work/:slug" element={<ProjectDetail />} />
       <Route path="/blog" element={<Blog />} />
       <Route path="/blog/:slug" element={<Blog />} />
