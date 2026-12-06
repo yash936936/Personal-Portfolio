@@ -4,6 +4,8 @@ import PageHeader from "../components/PageHeader";
 import ScrollProgress from "../components/ScrollProgress";
 import Reveal from "../components/Reveal";
 import ArticleLayout from "../components/blog/ArticleLayout";
+import { BookmarkButton } from "../components/blog/BookmarkButton";
+import "../components/blog/BookmarkButton.css";
 import { articles } from "@/data/articles";
 import "katex/dist/katex.min.css";
 import "highlight.js/styles/github-dark.css";
@@ -30,6 +32,7 @@ export default function Blog() {
       {categories.length > 1 && <div className="writing-filters" aria-label="Filter articles by topic">
         {categories.map((category) => <button type="button" key={category} className={activeCategory === category ? "writing-filter writing-filter--active" : "writing-filter"} onClick={() => setActiveCategory(category)} aria-pressed={activeCategory === category}>{category}</button>)}
       </div>}
+      <p className="blog-results"><Link to="/blog/saved">Saved reading list</Link></p>
       <p className="blog-results" aria-live="polite">{visibleArticles.length} {visibleArticles.length === 1 ? "article" : "articles"}</p>
       {visibleArticles.length ? <div className="blog-list__rows">
         {visibleArticles.map((item, index) => <Reveal key={item.slug} delay={index * 60}>
@@ -38,7 +41,7 @@ export default function Blog() {
               <div className="blog-card__meta"><span>{item.category}</span><span>{item.readingTime}</span></div>
               <h2><Link to={`/blog/${item.slug}`}>{item.title}</Link></h2>
               <p>{item.excerpt}</p>
-              <div className="blog-card__tags">{item.tags.map((tag) => <span key={tag}>{tag}</span>)}</div>
+              <div className="blog-card__tags">{item.tags.map((tag) => <span key={tag}>{tag}</span>)}</div><BookmarkButton slug={item.slug} title={item.title} />
             </div>
           </article>
         </Reveal>)}
