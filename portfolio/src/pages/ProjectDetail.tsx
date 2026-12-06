@@ -61,6 +61,7 @@ export default function ProjectDetail() {
             ))}
           </div>
         </section>
+        <section className="project-case-study__problem" aria-labelledby="case-study-problem-heading"><span className="project-detail__eyebrow">Problem and goal</span><h3 id="case-study-problem-heading">What this project addresses</h3><p>{project.description}</p></section>
         <section className="project-case-study" aria-labelledby="case-study-heading">
           <div><span className="project-detail__eyebrow">Case study</span><h3 id="case-study-heading">Implementation evidence</h3><p>{project.description}</p></div>
           <ul>{project.evidence.map((item) => <li key={item}>{item}</li>)}</ul>
