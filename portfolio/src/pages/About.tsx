@@ -153,19 +153,19 @@ export default function About() {
               <div className="about__reveal-cards">
                 <a href="https://github.com/yash936936" target="_blank" rel="noopener noreferrer" className="reveal-card">
                   <div className="reveal-card__cover"><span className="reveal-card__title">GitHub</span></div>
-                  <div className="reveal-card__content"><p>Explore Agentic RAG, desktop automation and document intelligence projects.</p></div>
+                  
                 </a>
                 <a href="https://linkedin.com/in/yashmalik-/" target="_blank" rel="noopener noreferrer" className="reveal-card" style={{ "--hover-color": "#0077b5" } as CSSProperties}>
                   <div className="reveal-card__cover"><span className="reveal-card__title">LinkedIn</span></div>
-                  <div className="reveal-card__content"><p>AI/ML Developer · Generative AI · LLM Engineer · Agentic RAG Systems.</p></div>
+                  
                 </a>
                 <a href="https://drive.google.com/drive/folders/1as0o0p7JRGXrWlpTwC9ZlgsXRN7WeX2F?usp=sharing" target="_blank" rel="noopener noreferrer" className="reveal-card" style={{ "--hover-color": "var(--color-primary)" } as CSSProperties}>
                   <div className="reveal-card__cover"><span className="reveal-card__title">Certifications</span></div>
-                  <div className="reveal-card__content"><p>Agentic AI · GeeksforGeeks<br />AI/ML · ISRO<br />Digital Marketing · Accenture</p></div>
+                  
                 </a>
                 <a href="/resume" className="reveal-card" style={{ "--hover-color": "var(--color-primary)" } as CSSProperties}>
                   <div className="reveal-card__cover"><span className="reveal-card__title">Resume</span></div>
-                  <div className="reveal-card__content"><p>View experience, selected projects, technical skills and education.</p></div>
+                  
                 </a>
               </div>
                       </section>
