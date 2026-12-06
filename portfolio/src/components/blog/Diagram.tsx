@@ -104,10 +104,10 @@ export function Diagram({ chart, title = "Architecture diagram", steps = [] }: D
     const scrollport = viewport.current;
     if (!root || !scrollport) return;
     const activeNode = highlightNode(root, currentStep);
+    const activeNodeKey = activeNode?.id.replace(/^flowchart-/, "").replace(/-\\d+$/, "").toLowerCase();
     root.querySelectorAll<SVGElement>(".edgePath, .edgeLabel").forEach((edge) => {
-      const id = edge.id.toLowerCase();
-      const focus = (currentStep?.nodeId ?? currentStep?.focus ?? currentStep?.title ?? "").toLowerCase().replace(/[^a-z0-9]/g, "");
-      const related = Boolean(focus && id.replace(/[^a-z0-9]/g, "").includes(focus));
+      const edgeNodes = edge.id.replace(/^L_/, "").toLowerCase().split("_");
+      const related = Boolean(activeNodeKey && edgeNodes.includes(activeNodeKey));
       edge.classList.toggle("is-flow-active", related);
     });
     if (!activeNode) return;
