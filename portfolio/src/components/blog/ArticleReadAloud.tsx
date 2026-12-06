@@ -97,12 +97,12 @@ export default function ArticleReadAloud({ contentRef }: ArticleReadAloudProps) 
     });
   };
 
-  if (typeof window === "undefined" || !("speechSynthesis" in window)) return null;
+  const supported = typeof window !== "undefined" && "speechSynthesis" in window;
 
   return (
     <div className="article-read-aloud" role="group" aria-label="Article audio controls">
       {status === "idle" ? (
-        <button type="button" onClick={start} className="article-read-aloud__main">
+        <button type="button" onClick={start} disabled={!supported} className="article-read-aloud__main">
           <Volume2 size={16} aria-hidden="true" />
           <span>Read aloud</span>
         </button>
