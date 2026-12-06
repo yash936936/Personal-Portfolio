@@ -20,36 +20,9 @@
         "slug": "agm"
       }
     ],
-    "seriesId": "agent-memory-engineering",
-    "seriesOrder": 2,
     "publishedAt": "2026-12-04T12:42:06Z",
     "updatedAt": "2026-12-06T01:31:35Z",
-    "changelog": [
-      {
-        "date": "2026-12-04T12:42:06Z",
-        "summary": "Published the technical article on agent memory and retrieval architecture."
-      },
-      {
-        "date": "2026-12-05T09:57:45Z",
-        "summary": "Added interactive AGM diagrams and a temporal memory example."
-      },
-      {
-        "date": "2026-12-05T10:01:34Z",
-        "summary": "Reworked the article's editorial structure and explanations."
-      },
-      {
-        "date": "2026-12-05T10:14:28Z",
-        "summary": "Connected walkthrough steps to diagram nodes."
-      },
-      {
-        "date": "2026-12-05T10:35:45Z",
-        "summary": "Adjusted the AGM example and figure scale."
-      },
-      {
-        "date": "2026-12-06T01:31:35Z",
-        "summary": "Added verified learning and research references."
-      }
-    ]
+    "changelog": null
   },
   {
     "slug": "designing-bounded-agent-workflows",
