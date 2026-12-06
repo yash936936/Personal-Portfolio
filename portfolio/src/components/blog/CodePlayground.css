@@ -7,5 +7,18 @@
 .article-playground button:disabled { opacity:.5; }
 .article-playground textarea { display:block; width:100%; min-height:190px; resize:vertical; padding:1rem; border:0; outline-offset:-3px; background:#20221e; color:#e8e6df; font:.76rem/1.7 var(--font-code); tab-size:2; }
 .article-playground__output { min-height:74px; padding:.8rem 1rem; border-top:1px solid rgb(255 255 255 / 10%); }
-.article-playground__output p { margin-top:.4rem; color:#aaa99f; font-size:.72rem; }
-.article-playground__output pre { margin:.35rem 0 0; overflow-wrap:anywhere; white-space:pre-wrap; color:#c9d8cd; font:.7rem/1.6 var(--font-code); }
+.article-playground .article-playground__output p { margin:.4rem 0 0; color:#d5cec2; font-size:.76rem; }
+.article-playground .article-playground__output pre {
+  display:block;
+  margin:.45rem 0 0;
+  padding:.8rem .9rem;
+  overflow-wrap:anywhere;
+  white-space:pre-wrap;
+  border:1px solid #ded5c9;
+  border-radius:8px;
+  background:#f5f0e8 !important;
+  color:#292923 !important;
+  opacity:1 !important;
+  font:.76rem/1.65 var(--font-code);
+  text-shadow:none;
+}
