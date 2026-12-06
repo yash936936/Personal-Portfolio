@@ -73,7 +73,7 @@ export default function Work() {
         <p className="work-page__lede">AI systems, developer tools and applied machine learning. A closer look at the problems, architecture and implementation behind each project.</p>
         <nav className="work-index" aria-label="Featured projects">
           {featuredProjects.map((project) => <a key={project.slug} href={"#work-" + project.slug}>{project.title}</a>)}
-          <a href="#other-work">Other projects</a>
+          <a href="#other-work">Other projects</a><a href="/work/compare">Compare projects</a>
         </nav>
       </div>
       <section className="work-featured" aria-label="Featured projects">
