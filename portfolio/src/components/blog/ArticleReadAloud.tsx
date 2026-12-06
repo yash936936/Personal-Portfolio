@@ -1,20 +1,19 @@
 import { useEffect, useRef, useState, type RefObject } from "react";
 import { Pause, Play, Square, Volume2 } from "lucide-react";
 
-type PlaybackStatus = "idle" | "speaking" | "paused";
+type PlaybackStatus = "idle" | "speaking" | "paused" | "error";
 
 interface ArticleReadAloudProps {
   contentRef: RefObject<HTMLDivElement | null>;
 }
 
-function getArticleParagraphs(root: HTMLElement) {
+function getArticleText(root: HTMLElement) {
   const clone = root.cloneNode(true) as HTMLElement;
 
-  // Exclude complete example sections, not just their labels.
   const exampleHeadings = Array.from(
     clone.querySelectorAll<HTMLElement>("h1, h2, h3, h4, h5, h6")
   ).filter((heading) =>
-    /\b(examples?|worked examples?|code examples?)\b/i.test(heading.textContent ?? "")
+    /\\b(examples?|worked examples?|code examples?)\\b/i.test(heading.textContent ?? "")
   );
 
   exampleHeadings.forEach((heading) => {
@@ -22,8 +21,8 @@ function getArticleParagraphs(root: HTMLElement) {
     let sibling = heading.nextElementSibling;
     while (sibling) {
       const next = sibling.nextElementSibling;
-      const isBoundaryHeading = /^H[1-6]$/.test(sibling.tagName) &&
-        Number(sibling.tagName.slice(1)) <= level;
+      const isBoundaryHeading =
+        /^H[1-6]$/.test(sibling.tagName) && Number(sibling.tagName.slice(1)) <= level;
       if (isBoundaryHeading) break;
       sibling.remove();
       sibling = next;
@@ -37,11 +36,12 @@ function getArticleParagraphs(root: HTMLElement) {
 
   return Array.from(clone.querySelectorAll<HTMLElement>("p, li, blockquote"))
     .filter((element) => !element.parentElement?.closest("p, li, blockquote"))
-    .map((element) => (element.innerText || element.textContent || "").replace(/\s+/g, " ").trim())
-    .filter(Boolean);
+    .map((element) => (element.innerText || element.textContent || "").replace(/\\s+/g, " ").trim())
+    .filter(Boolean)
+    .join("\\n\\n");
 }
 
-function splitForSpeech(text: string, maxLength = 1800) {
+function splitForSpeech(text: string, maxLength = 900) {
   const chunks: string[] = [];
   let remaining = text.trim();
 
@@ -58,50 +58,92 @@ function splitForSpeech(text: string, maxLength = 1800) {
 
 export default function ArticleReadAloud({ contentRef }: ArticleReadAloudProps) {
   const [status, setStatus] = useState<PlaybackStatus>("idle");
+  const [message, setMessage] = useState("");
+  const chunksRef = useRef<string[]>([]);
+  const indexRef = useRef(0);
   const runId = useRef(0);
+
+  const supported =
+    typeof window !== "undefined" &&
+    "speechSynthesis" in window &&
+    typeof window.SpeechSynthesisUtterance !== "undefined";
+
+  const stop = () => {
+    runId.current += 1;
+    window.speechSynthesis?.cancel();
+    chunksRef.current = [];
+    indexRef.current = 0;
+    setStatus("idle");
+    setMessage("");
+  };
+
+  const speakNext = (currentRun: number) => {
+    if (runId.current !== currentRun) return;
+    const chunk = chunksRef.current[indexRef.current];
+    if (!chunk) {
+      setStatus("idle");
+      setMessage("Finished reading.");
+      return;
+    }
+
+    const utterance = new SpeechSynthesisUtterance(chunk);
+    utterance.lang = document.documentElement.lang || navigator.language || "en-US";
+    utterance.rate = 1;
+    utterance.onend = () => {
+      if (runId.current !== currentRun) return;
+      indexRef.current += 1;
+      speakNext(currentRun);
+    };
+    utterance.onerror = (event) => {
+      if (runId.current !== currentRun || event.error === "canceled" || event.error === "interrupted") return;
+      setStatus("error");
+      setMessage("Audio playback failed. Check your browser's audio settings and try again.");
+    };
+
+    window.speechSynthesis.speak(utterance);
+  };
+
+  const start = () => {
+    if (!supported) {
+      setStatus("error");
+      setMessage("Read aloud is not supported in this browser.");
+      return;
+    }
+
+    const root = contentRef.current;
+    if (!root) {
+      setStatus("error");
+      setMessage("The article content is not ready yet. Try again in a moment.");
+      return;
+    }
+
+    const text = getArticleText(root);
+    const chunks = splitForSpeech(text);
+    if (!chunks.length) {
+      setStatus("error");
+      setMessage("No readable article text was found.");
+      return;
+    }
+
+    window.speechSynthesis.cancel();
+    const currentRun = ++runId.current;
+    chunksRef.current = chunks;
+    indexRef.current = 0;
+    setMessage("");
+    setStatus("speaking");
+
+    // Start from the click handler so browsers treat playback as user initiated.
+    speakNext(currentRun);
+  };
 
   useEffect(() => () => {
     runId.current += 1;
     window.speechSynthesis?.cancel();
   }, []);
 
-  const stop = () => {
-    runId.current += 1;
-    window.speechSynthesis.cancel();
-    setStatus("idle");
-  };
-
-  const start = () => {
-    const root = contentRef.current;
-    if (!root || !("speechSynthesis" in window)) return;
-
-    const paragraphs = getArticleParagraphs(root);
-    const chunks = paragraphs.flatMap(splitForSpeech);
-    if (!chunks.length) return;
-
-    window.speechSynthesis.cancel();
-    const currentRun = ++runId.current;
-    setStatus("speaking");
-
-    chunks.forEach((chunk, index) => {
-      const utterance = new SpeechSynthesisUtterance(chunk);
-      utterance.onend = () => {
-        if (runId.current === currentRun && index === chunks.length - 1) {
-          setStatus("idle");
-        }
-      };
-      utterance.onerror = () => {
-        if (runId.current === currentRun) setStatus("idle");
-      };
-      window.speechSynthesis.speak(utterance);
-    });
-  };
-
-  const supported = typeof window !== "undefined" && "speechSynthesis" in window;
-
   return (
     <div className="article-read-aloud" role="group" aria-label="Article audio controls">
-      {status === "idle" ? (
+      {status === "idle" || status === "error" ? (
         <button type="button" onClick={start} disabled={!supported} className="article-read-aloud__main">
           <Volume2 size={16} aria-hidden="true" />
           <span>Read aloud</span>
@@ -123,13 +165,13 @@ export default function ArticleReadAloud({ contentRef }: ArticleReadAloudProps) 
           <span>Resume</span>
         </button>
       )}
-      {status !== "idle" && (
+      {(status === "speaking" || status === "paused") && (
         <button type="button" onClick={stop} className="article-read-aloud__stop" aria-label="Stop reading" title="Stop reading">
           <Square size={14} aria-hidden="true" />
         </button>
       )}
-      <span className="sr-only" aria-live="polite">
-        {status === "speaking" ? "Reading article" : status === "paused" ? "Reading paused" : ""}
+      <span className="article-read-aloud__status" aria-live="polite">
+        {message || (status === "speaking" ? "Reading article…" : status === "paused" ? "Reading paused" : "")}
       </span>
     </div>
   );
