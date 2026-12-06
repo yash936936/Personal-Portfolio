@@ -11,6 +11,11 @@ export interface ArticleMetadata {
   featured?: boolean;
   tags: string[];
   relatedWork?: Array<{ label: string; slug: string }>;
+  publishedAt?: string;
+  updatedAt?: string;
+  changelog?: Array<{ date: string; summary: string }>;
+  seriesId?: string;
+  seriesOrder?: number;
 }
 
 type ArticleComponent = ComponentType<Record<string, unknown>>;
