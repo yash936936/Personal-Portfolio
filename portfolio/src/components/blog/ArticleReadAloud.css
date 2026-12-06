@@ -43,3 +43,9 @@
     transition: none;
   }
 }
+
+.article-read-aloud__status {
+  align-self: center;
+  color: var(--color-body-muted, #77716a);
+  font: 400 12px/1.4 var(--font-body, sans-serif);
+}
