@@ -186,7 +186,7 @@
   min-height: 220px;
   margin: 0 auto;
 }
-.article-diagram--expanded .article-diagram__canvas { min-width: 560px !important; }
+.article-diagram--expanded .article-diagram__canvas { min-width: 0; }
 .article-diagram--expanded .diagram-explorer { width: min(100%, 1180px); margin: .8rem auto 0; }
 .article-diagram--expanded figcaption { display: none; }
 
@@ -246,8 +246,6 @@
   overflow: auto;
 }
 .article-diagram--expanded .article-diagram__canvas {
-  width: 100% !important;
-  min-width: 0 !important;
   min-height: 100%;
   margin: auto;
 }
@@ -371,11 +369,7 @@
   margin: .55rem .55rem -2.9rem auto;
 }
 .article-diagram--expanded .article-diagram__canvas {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 100% !important;
-  min-width: 0 !important;
+  display: block;
   min-height: 100%;
   margin: 0 auto;
   padding: 2.9rem .75rem .75rem;
@@ -472,4 +466,179 @@
   .article-diagram__tools {
     transition: none;
   }
+}
+
+
+/* Correct zoom scaling and pin the compact toolbar to the viewport's lower-right. */
+.article-diagram__viewport {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  position: relative;
+}
+.article-diagram__tools {
+  position: sticky;
+  top: auto;
+  bottom: .7rem;
+  align-self: flex-end;
+  flex: 0 0 auto;
+  margin: auto .7rem -2.9rem auto;
+  order: 2;
+  width: max-content;
+  max-width: calc(100% - 1.4rem);
+  min-height: 2rem;
+  padding: .16rem;
+  gap: .12rem;
+  border-radius: 9px;
+  opacity: .58;
+  background: color-mix(in srgb, var(--color-canvas) 54%, transparent);
+  backdrop-filter: blur(10px) saturate(120%);
+  -webkit-backdrop-filter: blur(10px) saturate(120%);
+}
+.article-diagram__tools:hover,
+.article-diagram__tools:focus-within {
+  opacity: 1;
+  background: color-mix(in srgb, var(--color-canvas) 98%, transparent);
+}
+.article-diagram__tools button {
+  width: 1.75rem;
+  height: 1.75rem;
+  font-size: .95rem;
+}
+.article-diagram__tools .article-diagram__zoom-value {
+  width: 2.45rem;
+  font-size: .64rem;
+}
+.article-diagram__canvas {
+  order: 1;
+  flex: 0 0 auto;
+  width: max-content;
+  min-width: 440px;
+  margin: 0 auto;
+}
+.article-diagram__visual svg {
+  width: 100% !important;
+  height: auto !important;
+}
+
+/* Expanded mode keeps the same zoom-driven canvas dimensions as inline mode. */
+.article-diagram--expanded {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  width: auto;
+  height: 100vh;
+  height: 100dvh;
+  max-height: 100dvh;
+  padding: clamp(.6rem, 1.5vw, 1.15rem);
+  overflow: hidden;
+  box-sizing: border-box;
+}
+.article-diagram--expanded .article-diagram__viewport {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  width: min(100%, 1440px);
+  height: 100%;
+  min-height: 0;
+  max-height: none;
+  margin: 0 auto;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+}
+.article-diagram--expanded .article-diagram__tools {
+  position: sticky;
+  top: auto;
+  bottom: .75rem;
+  align-self: flex-end;
+  order: 2;
+  margin: auto .75rem -2.9rem auto;
+  z-index: 12;
+}
+.article-diagram--expanded .article-diagram__canvas {
+  order: 1;
+  flex: 0 0 auto;
+  width: 100%;
+  min-width: 0;
+  max-width: none;
+  min-height: 0;
+  margin: 0 auto;
+  padding: .75rem;
+  box-sizing: border-box;
+}
+.article-diagram--expanded .article-diagram__visual {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+}
+.article-diagram--expanded .article-diagram__visual svg {
+  display: block;
+  width: 100% !important;
+  height: auto !important;
+  max-width: none !important;
+  max-height: none !important;
+  min-width: 0 !important;
+  margin: 0 auto;
+}
+.article-diagram--expanded .diagram-explorer {
+  width: min(100%, 1440px);
+  max-height: min(28dvh, 250px);
+  margin: 0 auto;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+.article-diagram--expanded .diagram-explorer__steps {
+  grid-template-columns: repeat(auto-fit, minmax(105px, 1fr));
+}
+.article-diagram--expanded .article-diagram__expanded-heading {
+  min-height: 2.35rem;
+  margin-bottom: 0;
+}
+@media (max-width: 640px) {
+  .article-diagram__tools {
+    bottom: .45rem;
+    margin-right: .45rem;
+    opacity: .7;
+  }
+  .article-diagram--expanded {
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    gap: .4rem;
+    padding: .5rem;
+  }
+  .article-diagram--expanded .article-diagram__viewport {
+    width: 100%;
+  }
+  .article-diagram--expanded .article-diagram__canvas {
+    min-width: 0;
+    padding: .4rem;
+  }
+  .article-diagram--expanded .diagram-explorer {
+    max-height: 34dvh;
+    padding: .55rem;
+  }
+  .article-diagram--expanded .diagram-explorer__steps {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (hover: none) {
+  .article-diagram__tools { opacity: .76; }
+}
+
+
+/* Keep controls attached to the viewport even during horizontal diagram panning. */
+.article-diagram__tools {
+  position: sticky;
+  right: .7rem;
+  bottom: .7rem;
+  margin-left: auto;
+}
+.article-diagram--expanded .article-diagram__tools {
+  right: .75rem;
+  bottom: .75rem;
+}
+@media (max-width: 640px) {
+  .article-diagram__tools { right: .45rem; }
+  .article-diagram--expanded .article-diagram__tools { right: .45rem; }
 }
