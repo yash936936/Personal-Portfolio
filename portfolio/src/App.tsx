@@ -8,6 +8,7 @@ import Home from "./pages/Home";
 import Work from "./pages/Work";
 import ProjectDetail from "./pages/ProjectDetail";
 import Blog from "./pages/Blog";
+import SavedArticles from "./pages/SavedArticles";
 import NotFound from "./pages/NotFound";
 import ServiceAI from "./pages/ServiceAI";
 import ServiceWeb from "./pages/ServiceWeb";
@@ -28,6 +29,7 @@ function Shell() {
       <Route path="/" element={<Home />} />
       <Route path="/work" element={<Work />} />
       <Route path="/work/:slug" element={<ProjectDetail />} />
+      <Route path="/blog/saved" element={<SavedArticles />} />
       <Route path="/blog" element={<Blog />} />
       <Route path="/blog/:slug" element={<Blog />} />
       <Route path="/writing" element={<Navigate to="/blog" replace />} />
