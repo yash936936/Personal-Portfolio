@@ -654,3 +654,19 @@
   line-height: 1.7;
   text-align: center;
 }
+
+
+/* Drive canvas dimensions from the shared zoom state in both inline and expanded views. */
+.article-diagram__canvas {
+  flex: 0 0 auto !important;
+  width: var(--diagram-width) !important;
+  min-width: var(--diagram-min-width) !important;
+  max-width: none !important;
+  margin-right: auto;
+  margin-left: auto;
+}
+.article-diagram__visual,
+.article-diagram__visual svg {
+  width: 100% !important;
+  max-width: none !important;
+}
