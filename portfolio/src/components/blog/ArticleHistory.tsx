@@ -22,6 +22,5 @@ export function ArticleHistory({ article }: { article: ArticleRecord }) {
       <button type="button" aria-expanded={open} onClick={() => setOpen((value) => !value)}>{open ? "Hide" : "View"} change history ({changes.length})</button>
       {open && <ol>{changes.map((change, index) => <li key={change.date + index}><time dateTime={change.date}>{formatDate(change.date) ?? change.date}</time><p>{change.summary}</p></li>)}</ol>}
     </div> : <span className="article-history__empty">No change notes recorded yet</span>}
-    </div>}
   </section>;
 }
