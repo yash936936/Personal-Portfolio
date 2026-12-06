@@ -5,3 +5,5 @@
 .article-history__changes ol { display:grid; gap:.7rem; width:100%; margin:.75rem 0 0; padding-left:1.1rem; list-style:decimal; }
 .article-history__changes li time { color:var(--color-primary-active); font-size:.63rem; font-weight:600; }
 .article-history__changes li p { margin:.2rem 0 0; color:var(--color-body); font-size:.75rem; line-height:1.6; }
+
+.article-history__empty { color:var(--color-muted); font-size:.65rem; }
