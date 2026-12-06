@@ -25,7 +25,7 @@ interface DiagramProps {
 let configured = false;
 
 function normalizeLabel(value: string) {
-  return value.replace(/\\s+/g, " ").trim().toLowerCase();
+  return value.replace(/\s+/g, " ").trim().toLowerCase();
 }
 
 function highlightNode(root: HTMLDivElement, step?: DiagramStep) {
@@ -130,11 +130,12 @@ export function Diagram({ chart, title = "Architecture diagram", steps = [] }: D
     const scrollport = viewport.current;
     if (!root || !scrollport) return;
     const onNodeClick = (event: Event) => {
+      if (scrollport.dataset.dragged === "true") { delete scrollport.dataset.dragged; return; }
       const target = event.target;
       if (!(target instanceof Element)) return;
       const node = target.closest<SVGGElement>(".node");
       if (!node || !root.contains(node)) return;
-      const label = (node.textContent ?? "").replace(/\\s+/g, " ").trim();
+      const label = (node.textContent ?? "").replace(/\s+/g, " ").trim();
       if (!label) return;
       root.querySelectorAll(".node").forEach((item) => item.classList.remove("is-selected"));
       node.classList.add("is-selected");
@@ -163,6 +164,7 @@ export function Diagram({ chart, title = "Architecture diagram", steps = [] }: D
         const dy = moveEvent.clientY - startY;
         if (Math.abs(dx) + Math.abs(dy) > 4) moved = true;
         if (moved) {
+          scrollport.dataset.dragged = "true";
           scrollport.scrollLeft = startLeft - dx;
           scrollport.scrollTop = startTop - dy;
           scrollport.classList.add("is-panning");
