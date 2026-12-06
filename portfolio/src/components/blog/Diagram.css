@@ -654,3 +654,22 @@
   line-height: 1.7;
   text-align: center;
 }
+
+.article-diagram__viewport { cursor: grab; touch-action: pan-x pan-y; }
+.article-diagram__viewport.is-panning { cursor: grabbing; user-select: none; }
+.article-diagram__viewport.is-panning .article-diagram__visual { pointer-events: none; }
+.article-diagram__visual .node { cursor: pointer; }
+.article-diagram__visual .node.is-selected rect,
+.article-diagram__visual .node.is-selected polygon,
+.article-diagram__visual .node.is-selected circle,
+.article-diagram__visual .node.is-selected path { stroke: var(--color-primary-active) !important; stroke-width: 3px !important; filter: drop-shadow(0 4px 8px rgb(204 120 92 / 24%)); }
+.article-diagram__visual .edgePath.is-flow-active .path { stroke: var(--color-primary) !important; stroke-width: 3px !important; }
+.article-diagram__visual .edgeLabel.is-flow-active { font-weight: 700; }
+.diagram-explorer__inspection { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 1rem; margin-top: .7rem; padding: .9rem; border: 1px solid var(--color-primary); border-radius: 10px; background: var(--color-surface-soft); }
+.diagram-explorer__inspection h3 { margin: .2rem 0 .35rem; font-size: 1rem; }
+.diagram-explorer__inspection p { color: var(--color-body); font-size: .78rem; line-height: 1.65; }
+.diagram-explorer__inspection > button { align-self: start; border: 1px solid var(--color-hairline); border-radius: 999px; padding: .35rem .65rem; background: var(--color-canvas); color: var(--color-muted); font-size: .65rem; }
+.diagram-explorer__io { display: flex; gap: 1rem; grid-column: 1 / -1; }
+.diagram-explorer__io strong { font-size: .7rem; color: var(--color-ink); }
+.diagram-explorer__io ul { margin: .25rem 0 0; padding-left: 1rem; list-style: disc; color: var(--color-body); font-size: .7rem; }
+@media (max-width: 640px) { .diagram-explorer__inspection { grid-template-columns: 1fr; } .diagram-explorer__io { flex-direction: column; } }
