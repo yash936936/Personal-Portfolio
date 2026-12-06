@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import PageHeader from "../PageHeader";
 import ScrollProgress from "../ScrollProgress";
 import type { ArticleRecord } from "../../data/articles";
+import { ArticleSeries } from "./ArticleSeries";
 
 interface ArticleLayoutProps { article: ArticleRecord; }
 interface ArticleSection { id: string; title: string; }
@@ -86,6 +87,7 @@ export default function ArticleLayout({ article }: ArticleLayoutProps) {
           <Content />
         </Suspense>
       </div>
+      {article.seriesId && <ArticleSeries seriesId={article.seriesId} currentSlug={article.slug} />}
       {article.relatedWork?.length ? <section className="blog-article__related">
         <h2>Related work</h2>
         <div className="blog-article__related-links">{article.relatedWork.map((item) => <Link key={item.slug} to={`/work/${item.slug}`}>{item.label}</Link>)}</div>
