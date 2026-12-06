@@ -1,5 +1,6 @@
 import { useEffect, useState, type CSSProperties } from "react";
 import PageHeader from "../components/PageHeader";
+import { SkillEvidence } from "../components/SkillEvidence";
 import "./About.css";
 
 const SECTION_LABELS: Record<string, string> = {
@@ -144,6 +145,7 @@ export default function About() {
                   </article>
                 ))}
               </div>
+              <SkillEvidence />
                       </section>
 
           <section id="connect" className="about__section">
