@@ -1,5 +1,6 @@
 import { Diagram } from "../../src/components/blog/Diagram";
 import { MemoryTimeline } from "../../src/components/blog/MemoryTimeline";
+import { CodePlayground } from "../../src/components/blog/CodePlayground";
 
 An AI agent can find a memory that looks right and still make the wrong call. The detail may be out of date, corrected in a later session, or taken from a source the system should not have trusted in the first place.
 
@@ -72,6 +73,30 @@ For the keyword side of this design, the [SQLite FTS5 documentation](https://www
 ]} />
 
 The two stages serve different jobs. Seed retrieval finds direct candidates. Graph expansion adds connected information when a question needs it. Keeping the expansion bounded helps avoid returning context that does not support the answer.
+
+Try a small one-hop graph expansion example. This is a teaching example to show how a seed node can add its direct neighbours; it is not AGM's implementation code.
+
+<CodePlayground title="One-hop graph expansion" initialCode={`const graph = {
+  service: ["database", "identity"],
+  database: ["backup"],
+  identity: ["directory"],
+  backup: [],
+  directory: []
+};
+
+const seeds = ["service"];
+const discovered = new Set(seeds);
+
+for (const node of seeds) {
+  for (const neighbour of graph[node] ?? []) {
+    discovered.add(neighbour);
+  }
+}
+
+console.log("Seed nodes:", seeds);
+console.log("One-hop candidates:", [...discovered]);
+`} />
+
 
 Results also retain provenance and retrieval-route information, including whether a record came from the initial seeds or graph expansion. A caller can inspect more than a list of matching text.
 
