@@ -13,6 +13,12 @@ const vite = await createServer({
   mode: "production",
   server: { middlewareMode: true },
   appType: "custom",
+  resolve: {
+    alias: [
+      { find: "@/data/articles", replacement: resolve(root, "src/data/articles.server.ts") },
+      { find: "@", replacement: resolve(root, "src") },
+    ],
+  },
 });
 
 const escapeHtml = (value) =>
@@ -49,7 +55,7 @@ try {
     await Promise.all([
       vite.ssrLoadModule("/src/App.tsx"),
       vite.ssrLoadModule("/src/data/seo.ts"),
-      vite.ssrLoadModule("/src/data/articles.ts"),
+      vite.ssrLoadModule("/src/data/articles.server.ts"),
       vite.ssrLoadModule("/src/data/content.ts"),
     ]);
 

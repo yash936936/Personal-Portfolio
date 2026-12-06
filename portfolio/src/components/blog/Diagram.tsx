@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from "react";
-import mermaid from "mermaid";
 import "./Diagram.css";
 
 interface DiagramStep {
@@ -44,35 +43,35 @@ export function Diagram({ chart, title = "Architecture diagram", steps = [] }: D
 
   useEffect(() => {
     let cancelled = false;
-    if (!configured) {
-      mermaid.initialize({
-        startOnLoad: false,
-        securityLevel: "strict",
-        theme: "base",
-        themeVariables: {
-          fontFamily: "inherit",
-          fontSize: "13px",
-          primaryColor: "#edf5f3",
-          primaryTextColor: "#203b38",
-          primaryBorderColor: "#9abbb2",
-          secondaryColor: "#f4f1e9",
-          secondaryTextColor: "#403d34",
-          secondaryBorderColor: "#c8bda7",
-          tertiaryColor: "#f5f6f4",
-          tertiaryTextColor: "#303b39",
-          tertiaryBorderColor: "#c5d2ce",
-          lineColor: "#78968e",
-          edgeLabelBackground: "#f7f8f5",
-          clusterBkg: "#f3f6f3",
-          clusterBorder: "#d1ddd8",
-        },
-        flowchart: { curve: "basis", htmlLabels: true, nodeSpacing: 34, rankSpacing: 42, padding: 13 },
-      });
-      configured = true;
-    }
-
     const render = async () => {
       try {
+        const { default: mermaid } = await import("mermaid");
+        if (!configured) {
+          mermaid.initialize({
+            startOnLoad: false,
+            securityLevel: "strict",
+            theme: "base",
+            themeVariables: {
+              fontFamily: "inherit",
+              fontSize: "13px",
+              primaryColor: "#edf5f3",
+              primaryTextColor: "#203b38",
+              primaryBorderColor: "#9abbb2",
+              secondaryColor: "#f4f1e9",
+              secondaryTextColor: "#403d34",
+              secondaryBorderColor: "#c8bda7",
+              tertiaryColor: "#f5f6f4",
+              tertiaryTextColor: "#303b39",
+              tertiaryBorderColor: "#c5d2ce",
+              lineColor: "#78968e",
+              edgeLabelBackground: "#f7f8f5",
+              clusterBkg: "#f3f6f3",
+              clusterBorder: "#d1ddd8",
+            },
+            flowchart: { curve: "basis", htmlLabels: true, nodeSpacing: 34, rankSpacing: 42, padding: 13 },
+          });
+          configured = true;
+        }
         const id = `article-diagram-${Math.random().toString(36).slice(2)}`;
         const result = await mermaid.render(id, chart);
         if (!cancelled && host.current) {

@@ -1,4 +1,4 @@
-import { getArticle } from "./articles";
+import { getArticle } from "@/data/articles";
 import { projects } from "./content";
 
 export const SITE_URL = "https://yash-malik.vercel.app";

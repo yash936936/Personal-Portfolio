@@ -14,30 +14,20 @@ export interface ArticleMetadata {
 }
 
 type ArticleComponent = ComponentType<Record<string, unknown>>;
-type ArticleContent = ArticleComponent | LazyExoticComponent<ArticleComponent>;
 
 export interface ArticleRecord extends ArticleMetadata {
-  Content: ArticleContent;
+  Content: LazyExoticComponent<ArticleComponent>;
 }
 
-const clientModules = import.meta.glob<{ default: ArticleComponent }>("../../content/articles/*.mdx");
-const serverModules = import.meta.glob<{ default: ArticleComponent }>("../../content/articles/*.mdx", {
-  eager: true,
-});
+const modules = import.meta.glob<{ default: ArticleComponent }>(
+  "../../content/articles/*.mdx",
+);
 
 export const allArticleMetadata = metadata as ArticleMetadata[];
 export const articles: ArticleRecord[] = allArticleMetadata
   .filter((article) => article.published)
   .map((article) => {
-    const modulePath = "../../content/articles/" + article.slug + ".mdx";
-    const loadModule = clientModules[modulePath];
-    const serverModule = serverModules[modulePath];
-
-    if (import.meta.env.SSR) {
-      if (!serverModule) throw new Error("Missing MDX content for article: " + article.slug);
-      return { ...article, Content: serverModule.default };
-    }
-
+    const loadModule = modules["../../content/articles/" + article.slug + ".mdx"];
     if (!loadModule) throw new Error("Missing MDX content for article: " + article.slug);
     return { ...article, Content: lazy(loadModule) };
   })
