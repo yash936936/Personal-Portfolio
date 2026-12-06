@@ -84,7 +84,7 @@ export default function ArticleLayout({ article }: ArticleLayoutProps) {
       </nav>}
       <div className="blog-article__content" id="article-content" ref={contentRef}>
         <Suspense fallback={<p role="status">Loading article…</p>}>
-          <Content components={{ pre: (props) => <CodeExample language={(props.children as { props?: { className?: string } })?.props?.className?.split(/\\s+/).find((name) => name.startsWith("language-"))?.slice(9) ?? "text"}>{props.children}</CodeExample> }} />
+          <Content components={{ pre: (props) => <CodeExample language={(props.children as { props?: { className?: string } })?.props?.className?.split(/\s+/).find((name) => name.startsWith("language-"))?.slice(9) ?? "text"}>{props.children}</CodeExample> }} />
         </Suspense>
       </div>
       {article.relatedWork?.length ? <section className="blog-article__related">
