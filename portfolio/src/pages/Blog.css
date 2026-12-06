@@ -135,3 +135,46 @@
   .blog-article__content { font-size: 15px; }
   .article-diagram { padding: 12px; }
 }
+
+/* Refined article metadata and audio controls */
+.blog-article__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 7px;
+  margin: 20px 0 12px;
+}
+.blog-article__meta .blog-article__reading-time,
+.blog-article__meta .blog-article__tag {
+  display: inline-flex;
+  align-items: center;
+  min-height: 27px;
+  padding: 4px 9px;
+  border: 1px solid var(--color-hairline);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--color-muted);
+  font-size: 10px;
+  line-height: 1.2;
+}
+.blog-article__meta .blog-article__reading-time {
+  color: var(--color-body);
+  background: var(--color-surface-soft);
+}
+.article-history + .article-read-aloud {
+  margin-top: 4px;
+  margin-bottom: 24px;
+}
+.article-read-aloud {
+  gap: 8px;
+}
+.article-read-aloud button {
+  min-height: 34px;
+  border-color: color-mix(in srgb, var(--color-hairline) 80%, transparent);
+  background: color-mix(in srgb, var(--color-surface-soft) 55%, transparent);
+  color: var(--color-body);
+  font-size: 12px;
+}
+.article-read-aloud__main { padding: 0 12px; }
+.article-read-aloud__stop { width: 34px; }
+.article-read-aloud__status { font-size: 11px; }
