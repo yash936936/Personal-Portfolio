@@ -137,7 +137,7 @@ export function Diagram({ chart, title = "Architecture diagram", steps = [] }: D
         <button type="button" onClick={() => setExpanded((value) => !value)} aria-label={expanded ? "Close expanded diagram" : "Expand diagram"} title={expanded ? "Close expanded view" : "Expand diagram"}>{expanded ? "×" : "⤢"}</button>
       </div>
       <div className="article-diagram__canvas" style={{ width: `${zoom * 100}%`, minWidth: `${440 * zoom}px` }}>
-        <div className="article-diagram__visual" ref={host} role="img" aria-label={title} />
+        <div className="article-diagram__visual" ref={host} role="img" aria-label={title}><span className="article-diagram__fallback">{title}. The interactive diagram loads in the browser; the complete workflow is available in the step-by-step guide below.</span></div>
       </div>
 
     </div>

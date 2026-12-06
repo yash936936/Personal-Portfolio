@@ -1,4 +1,3 @@
-
 {
   "name": "portfolio",
   "private": true,
@@ -6,11 +5,12 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc -b && vite build",
+    "build": "tsc -b && vite build && npm run prerender",
     "lint": "eslint .",
     "preview": "vite preview",
     "check:links": "node scripts/check-links.mjs",
     "generate:editorial": "node scripts/generate-editorial-feeds.mjs",
+    "prerender": "node scripts/prerender.mjs",
     "prebuild": "npm run generate:editorial"
   },
   "dependencies": {
