@@ -57,3 +57,13 @@
   .project-detail__diagram { border-radius: 12px; }
   .project-detail__diagram figcaption { padding: 11px 13px; font-size: 11px; }
 }
+
+.project-case-study,.project-detail__decisions,.project-detail__evaluation { padding:34px 0; border-top:1px solid var(--color-hairline); }
+.project-case-study { display:grid; grid-template-columns:.85fr 1.15fr; gap:2rem; }
+.project-case-study h3,.project-detail__decisions h3,.project-detail__evaluation h3 { margin:0 0 1rem; color:var(--color-ink); font:500 clamp(26px,3vw,34px) var(--font-display); }
+.project-case-study p { color:var(--color-body); font-size:.9rem; line-height:1.8; }
+.project-case-study ul,.project-detail__decisions ul,.project-detail__evaluation ul { display:grid; gap:.65rem; padding-left:1.1rem; list-style:disc; color:var(--color-body); font-size:.8rem; line-height:1.7; }
+.project-detail__evaluation > div { display:grid; grid-template-columns:1fr 1fr; gap:1rem; }
+.project-detail__evaluation section { padding:1.2rem; border:1px solid var(--color-hairline); border-radius:var(--radius-md); background:var(--color-surface-soft); }
+.project-detail__evaluation h4 { margin-bottom:.8rem; color:var(--color-ink); font-size:1rem; }
+@media(max-width:700px){.project-case-study,.project-detail__evaluation > div{grid-template-columns:1fr;}}
