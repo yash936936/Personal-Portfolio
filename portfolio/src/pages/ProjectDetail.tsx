@@ -3,6 +3,7 @@ import PageHeader from "../components/PageHeader";
 import ScrollProgress from "../components/ScrollProgress";
 import { projects } from "../data/content";
 import { projectDetails } from "../data/projectDetails";
+import { ArchitectureExplorer } from "../components/ArchitectureExplorer";
 import "./ProjectDetail.css";
 
 export default function ProjectDetail() {
@@ -39,6 +40,7 @@ export default function ProjectDetail() {
             </figcaption>
           </figure>
         </section>
+        <ArchitectureExplorer detail={detail} />
         <section className="project-detail__flow-section">
           <h3>System flow</h3>
           <div className="project-detail__flow">
