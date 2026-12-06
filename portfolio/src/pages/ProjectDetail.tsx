@@ -61,6 +61,12 @@ export default function ProjectDetail() {
             ))}
           </div>
         </section>
+        <section className="project-case-study" aria-labelledby="case-study-heading">
+          <div><span className="project-detail__eyebrow">Case study</span><h3 id="case-study-heading">Implementation evidence</h3><p>{project.description}</p></div>
+          <ul>{project.evidence.map((item) => <li key={item}>{item}</li>)}</ul>
+        </section>
+        <section className="project-detail__decisions"><h3>Engineering decisions</h3><ul>{detail.designDecisions.map((item) => <li key={item}>{item}</li>)}</ul></section>
+        <section className="project-detail__evaluation"><h3>Results and limitations</h3><div><section><h4>Evidence</h4><ul>{detail.evaluation.map((item) => <li key={item}>{item}</li>)}</ul></section><section><h4>Known limits</h4><ul>{detail.limitations.map((item) => <li key={item}>{item}</li>)}</ul></section></div></section>
         <section className="project-detail__stack"><h3>Technology stack</h3><div>{project.stack.map((item) => <span key={item}>{item}</span>)}</div></section>
         <section className="project-detail__references">
           <h3>Source material</h3>
