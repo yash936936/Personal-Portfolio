@@ -132,7 +132,7 @@
 }
 .about__reveal-cards {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 16px;
   margin-top: 28px;
 }
@@ -189,6 +189,9 @@
 @media (max-width: 980px) {
   .about__container { grid-template-columns: 1fr; gap: 38px; }
   .about__sidebar { display: none; }
+}
+@media (max-width: 980px) {
+  .about__reveal-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 680px) {
   .about__arsenal-grid, .about__reveal-cards { grid-template-columns: 1fr; }
