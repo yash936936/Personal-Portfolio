@@ -166,8 +166,41 @@
   font-size: 24px;
   color: var(--color-ink);
 }
-.reveal-card__content { display: none; }
-.reveal-card__cover { transform: none; }
+.reveal-card__content {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+.reveal-card__cover {
+  transform: scaleY(1);
+  transform-origin: top;
+  transition: transform .6s cubic-bezier(.85,0,.15,1);
+}
+.reveal-card:hover .reveal-card__cover,
+.reveal-card:focus-visible .reveal-card__cover {
+  transform: scaleY(0);
+}
+.reveal-card:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 4px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .reveal-card,
+  .reveal-card__cover {
+    transition: none;
+  }
+  .reveal-card:hover,
+  .reveal-card:focus-visible {
+    transform: none;
+  }
+  .reveal-card:hover .reveal-card__cover,
+  .reveal-card:focus-visible .reveal-card__cover {
+    transform: none;
+  }
+}
 @media (max-width: 980px) {
   .about__container { grid-template-columns: 1fr; gap: 38px; }
   .about__sidebar { display: none; }
