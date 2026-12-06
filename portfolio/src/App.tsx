@@ -15,6 +15,7 @@ import ServiceInfrastructure from "./pages/ServiceInfrastructure";
 import Contact from "./pages/Contact";
 import About from "./pages/About";
 import LegalNotice from "./pages/LegalNotice";
+import Resume from "./pages/Resume";
 
 function LegacyWritingRedirect() {
   const { slug } = useParams();
@@ -36,6 +37,7 @@ function Shell() {
       <Route path="/services/web" element={<ServiceWeb />} />
       <Route path="/services/infrastructure" element={<ServiceInfrastructure />} />
       <Route path="/about" element={<About />} />
+      <Route path="/resume" element={<Resume />} />
       <Route path="/contact" element={<Contact />} />
       <Route path="/mentions-legales" element={<LegalNotice />} />
       <Route path="*" element={<NotFound />} />
