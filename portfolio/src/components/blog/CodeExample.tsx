@@ -36,7 +36,7 @@ export function CodeExample({ children, language = "text", filename, explanation
       <div><span className="article-code-example__language">{language.toUpperCase()}</span>{filename && <span className="article-code-example__filename">{filename}</span>}</div>
       <button type="button" onClick={copy} aria-label="Copy code">{copied ? "Copied" : "Copy"}</button>
     </header>
-    <div className="article-code-example__source">{children}</div>
+    <div className="article-code-example__source"><pre>{children}</pre></div>
     {source.split("\n").length > 18 && <button className="article-code-example__expand" type="button" onClick={() => setExpanded((value) => !value)}>{expanded ? "Collapse code" : "Expand code"}</button>}
     {explanation && <details className="article-code-example__explanation"><summary>How this works</summary><p>{explanation}</p></details>}
     {runnable && <figcaption>Runnable example available in the article playground.</figcaption>}
