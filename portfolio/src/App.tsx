@@ -40,6 +40,7 @@ function Shell() {
       <Route path="/services/infrastructure" element={<ServiceInfrastructure />} />
       <Route path="/about" element={<About />} />
       <Route path="/resume" element={<Resume />} />
+      <Route path="/resume/*" element={<Resume />} />
       <Route path="/contact" element={<Contact />} />
       <Route path="/mentions-legales" element={<LegalNotice />} />
       <Route path="*" element={<NotFound />} />
