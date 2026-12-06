@@ -163,6 +163,10 @@ export default function About() {
                   <div className="reveal-card__cover"><span className="reveal-card__title">Certifications</span></div>
                   <div className="reveal-card__content"><p>View credentials</p></div>
                 </a>
+                <a href="/resume" className="reveal-card" style={{ "--hover-color": "var(--color-primary)" } as CSSProperties}>
+                  <div className="reveal-card__cover"><span className="reveal-card__title">Resume</span></div>
+                  <div className="reveal-card__content"><p>View and save as PDF</p></div>
+                </a>
               </div>
                       </section>
         </div>
