@@ -3,6 +3,7 @@ import PageHeader from "../components/PageHeader";
 import ScrollProgress from "../components/ScrollProgress";
 import { projects } from "../data/content";
 import { projectDetails } from "../data/projectDetails";
+import { DecisionRecords } from "../components/DecisionRecords";
 import "./ProjectDetail.css";
 
 export default function ProjectDetail() {
@@ -50,6 +51,7 @@ export default function ProjectDetail() {
             ))}
           </div>
         </section>
+        <DecisionRecords decisions={detail.designDecisions} />
         <section className="project-detail__components">
           <h3>Architecture breakdown</h3>
           <div className="project-detail__component-grid">
