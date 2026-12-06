@@ -15,11 +15,13 @@ export function CodePlayground({ initialCode, title = "JavaScript playground" }:
     setOutput([]);
     setRunning(true);
     const encoded = btoa(String.fromCharCode(...new TextEncoder().encode(source)));
+    const workerSource = `self.onmessage=({data})=>{const emit=(type,value)=>self.postMessage({type,value:String(value)});const safeConsole={log:(...a)=>emit("log",a.map(v=>typeof v==="object"?JSON.stringify(v):v).join(" ")),warn:(...a)=>emit("warn",a.join(" ")),error:(...a)=>emit("error",a.join(" "))};try{(new Function("console",data))(safeConsole);emit("done","Execution finished")}catch(e){emit("error",e&&e.stack?e.stack:e)}}`;
+    const workerEncoded = btoa(workerSource);
     const documentSource = `<!doctype html><meta charset="utf-8">
       <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'unsafe-eval'; worker-src blob:; connect-src 'none'; img-src data:; style-src 'unsafe-inline'">
       <script>
         const send=(type,value)=>parent.postMessage({channel:"portfolio-playground",type,value:String(value)},"*");
-        const workerSource=`self.onmessage=({data})=>{const emit=(type,value)=>self.postMessage({type,value:String(value)});const safeConsole={log:(...a)=>emit("log",a.map(v=>typeof v==="object"?JSON.stringify(v):v).join(" ")),warn:(...a)=>emit("warn",a.join(" ")),error:(...a)=>emit("error",a.join(" "))};try{(new Function("console",data))(safeConsole);emit("done","Execution finished")}catch(e){emit("error",e&&e.stack?e.stack:e)}}`;
+        const workerSource=atob("${workerEncoded}");
         const worker=new Worker(URL.createObjectURL(new Blob([workerSource],{type:"text/javascript"})));
         worker.onmessage=event=>send(event.data.type,event.data.value);
         worker.onerror=event=>send("error",event.message||"Worker execution failed");
