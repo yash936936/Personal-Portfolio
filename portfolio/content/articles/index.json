@@ -19,7 +19,9 @@
         "label": "Adaptive Graph Memory",
         "slug": "agm"
       }
-    ]
+    ],
+    "seriesId": "agent-memory-engineering",
+    "seriesOrder": 2
   },
   {
     "slug": "designing-bounded-agent-workflows",
