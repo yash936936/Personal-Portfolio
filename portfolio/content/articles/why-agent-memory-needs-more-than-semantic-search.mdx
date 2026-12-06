@@ -73,6 +73,18 @@ For the keyword side of this design, the [SQLite FTS5 documentation](https://www
 
 The two stages serve different jobs. Seed retrieval finds direct candidates. Graph expansion adds connected information when a question needs it. Keeping the expansion bounded helps avoid returning context that does not support the answer.
 
+The following is conceptual pseudocode for the retrieval stages, not a callable AGM API:
+
+```python
+def retrieve(query, scope):
+    seeds = hybrid_search(query, scope)
+    candidates = bounded_graph_expand(seeds, max_hops=1)
+    eligible = filter_valid_and_trusted(candidates, scope)
+    ranked = rank_by_relevance(eligible)
+    return ranked if evidence_is_sufficient(ranked) else abstain()
+```
+
+
 Results also retain provenance and retrieval-route information, including whether a record came from the initial seeds or graph expansion. A caller can inspect more than a list of matching text.
 
 ## A memory needs to show where it came from
