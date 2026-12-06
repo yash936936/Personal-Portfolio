@@ -88,7 +88,9 @@ export default function ArticleReadAloud({ contentRef }: ArticleReadAloudProps) 
 
     const utterance = new SpeechSynthesisUtterance(chunk);
     utterance.lang = document.documentElement.lang || navigator.language || "en-US";
-    utterance.rate = 1;
+    utterance.rate = 0.94;
+    utterance.pitch = 0.96;
+    utterance.volume = 0.88;
     utterance.onend = () => {
       if (runId.current !== currentRun) return;
       indexRef.current += 1;
