@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import PageHeader from "../PageHeader";
 import ScrollProgress from "../ScrollProgress";
 import type { ArticleRecord } from "../../data/articles";
+import { CodeExample } from "./CodeExample";
 
 interface ArticleLayoutProps { article: ArticleRecord; }
 interface ArticleSection { id: string; title: string; }
@@ -83,7 +84,7 @@ export default function ArticleLayout({ article }: ArticleLayoutProps) {
       </nav>}
       <div className="blog-article__content" id="article-content" ref={contentRef}>
         <Suspense fallback={<p role="status">Loading article…</p>}>
-          <Content />
+          <Content components={{ pre: (props) => <CodeExample language={(props.children as { props?: { className?: string } })?.props?.className?.split(/\s+/).find((name) => name.startsWith("language-"))?.slice(9) ?? "text"}>{props.children}</CodeExample> }} />
         </Suspense>
       </div>
       {article.relatedWork?.length ? <section className="blog-article__related">
