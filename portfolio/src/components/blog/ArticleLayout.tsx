@@ -3,6 +3,8 @@ import { Link } from "react-router-dom";
 import PageHeader from "../PageHeader";
 import ScrollProgress from "../ScrollProgress";
 import type { ArticleRecord } from "../../data/articles";
+import { BookmarkButton } from "./BookmarkButton";
+import "./BookmarkButton.css";
 
 interface ArticleLayoutProps { article: ArticleRecord; }
 interface ArticleSection { id: string; title: string; }
@@ -74,7 +76,7 @@ export default function ArticleLayout({ article }: ArticleLayoutProps) {
       <nav className="blog-breadcrumbs" aria-label="Breadcrumb">
         <Link to="/">Home</Link><span aria-hidden="true">/</span><Link to="/blog">Blog</Link><span aria-hidden="true">/</span><span aria-current="page">{article.title}</span>
       </nav>
-      <div className="blog-article__meta"><span>{article.readingTime}</span>{article.tags.map((tag) => <span key={tag}>{tag}</span>)}</div>
+      <div className="blog-article__meta"><span>{article.readingTime}</span>{article.tags.map((tag) => <span key={tag}>{tag}</span>)}<BookmarkButton slug={article.slug} title={article.title} /></div>
       {sections.length > 2 && <nav className="blog-article__toc" aria-label="On this page">
         <span>On this page</span>
         <ol>
