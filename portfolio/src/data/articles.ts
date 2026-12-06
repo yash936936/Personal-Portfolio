@@ -20,9 +20,8 @@ export interface ArticleRecord extends ArticleMetadata {
   Content: ArticleContent;
 }
 
-const articleGlob = "../../content/articles/*.mdx";
-const clientModules = import.meta.glob<{ default: ArticleComponent }>(articleGlob);
-const serverModules = import.meta.glob<{ default: ArticleComponent }>(articleGlob, {
+const clientModules = import.meta.glob<{ default: ArticleComponent }>("../../content/articles/*.mdx");
+const serverModules = import.meta.glob<{ default: ArticleComponent }>("../../content/articles/*.mdx", {
   eager: true,
 });
 
