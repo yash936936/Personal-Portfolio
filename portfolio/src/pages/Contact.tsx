@@ -2,6 +2,7 @@ import { useCallback, useState, type FormEvent } from "react";
 import PageHeader from "../components/PageHeader";
 import Reveal from "../components/Reveal";
 import TurnstileWidget from "../components/TurnstileWidget";
+import { MeetingScheduler } from "../components/MeetingScheduler";
 import "./Contact.css";
 
 const CONTACT_ENDPOINT =
@@ -105,6 +106,7 @@ export default function Contact() {
           )}
         </Reveal>
       </section>
+      <div className="container"><MeetingScheduler /></div>
     </div>
   );
 }
