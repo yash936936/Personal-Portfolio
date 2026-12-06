@@ -5,6 +5,7 @@ import ContactBand from "../components/sections/ContactBand";
 import Reveal from "../components/Reveal";
 import { projects } from "../data/content";
 import { projectDetails } from "../data/projectDetails";
+import { GitHubActivity } from "../components/GitHubActivity";
 import "./Work.css";
 
 const featuredSlugs = ["agm", "sysdesign-ai", "coding-harness"];
@@ -73,12 +74,13 @@ export default function Work() {
         <p className="work-page__lede">AI systems, developer tools and applied machine learning. A closer look at the problems, architecture and implementation behind each project.</p>
         <nav className="work-index" aria-label="Featured projects">
           {featuredProjects.map((project) => <a key={project.slug} href={"#work-" + project.slug}>{project.title}</a>)}
-          <a href="#other-work">Other projects</a>
+          <a href="#other-work">Other projects</a><a href="/work/compare">Compare projects</a>
         </nav>
       </div>
       <section className="work-featured" aria-label="Featured projects">
         {featuredProjects.map((project, index) => <FeaturedProject key={project.slug} slug={project.slug} index={index} />)}
       </section>
+      <GitHubActivity projects={featuredProjects} />
       <section className="work-others" id="other-work" aria-labelledby="other-work-title">
         <header className="work-others__header"><p className="work-eyebrow">More projects</p><h2 id="other-work-title">Other work</h2></header>
         <div className="work-others__list">

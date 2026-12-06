@@ -1,0 +1,20 @@
+.architecture-explorer { margin:2rem 0; padding:1.2rem; border:1px solid var(--color-hairline); border-radius:14px; background:var(--color-surface-soft); }
+.architecture-explorer header { display:flex; justify-content:space-between; gap:1rem; align-items:end; margin-bottom:1rem; }
+.architecture-explorer header span,.architecture-explorer__inspector > span { color:var(--color-primary-active); font:600 .58rem var(--font-code); letter-spacing:.1em; }
+.architecture-explorer header h3 { margin:.25rem 0 0; font-size:1.35rem; }
+.architecture-explorer header p { max-width:240px; color:var(--color-muted); font-size:.68rem; }
+.architecture-explorer__flow { display:grid; grid-template-columns:repeat(auto-fit,minmax(140px,1fr)); gap:.5rem; }
+.architecture-explorer__node { display:flex; align-items:flex-start; gap:.55rem; min-height:64px; padding:.7rem; border:1px solid var(--color-hairline); border-radius:9px; background:var(--color-canvas); color:var(--color-body); text-align:left; }
+.architecture-explorer__node > span { color:var(--color-muted); font:.6rem var(--font-code); }
+.architecture-explorer__node strong { font-size:.72rem; line-height:1.4; }
+.architecture-explorer__node.is-selected { border-color:var(--color-primary); background:color-mix(in srgb,var(--color-primary) 10%,var(--color-canvas)); color:var(--color-ink); box-shadow:inset 0 0 0 1px var(--color-primary); }
+.architecture-explorer__node.is-active > span { color:var(--color-primary-active); }
+.architecture-explorer__inspector { margin-top:.7rem; padding:1rem; border:1px solid var(--color-hairline); border-radius:9px; background:var(--color-canvas); }
+.architecture-explorer__inspector h4 { margin:.3rem 0; font-size:1rem; }
+.architecture-explorer__inspector p { color:var(--color-body); font-size:.78rem; line-height:1.7; }
+.architecture-explorer footer { display:flex; align-items:center; justify-content:space-between; gap:.7rem; margin-top:.8rem; }
+.architecture-explorer footer button { padding:.4rem .7rem; border:1px solid var(--color-hairline); border-radius:999px; background:var(--color-canvas); color:var(--color-ink); font-size:.65rem; }
+.architecture-explorer footer button:disabled { opacity:.35; cursor:not-allowed; }
+.architecture-explorer footer span,.architecture-explorer__active { color:var(--color-muted); font-size:.65rem; }
+.architecture-explorer__active { margin-top:.6rem; }
+@media(max-width:640px){.architecture-explorer header{align-items:flex-start;flex-direction:column}.architecture-explorer footer{flex-wrap:wrap}}

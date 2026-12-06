@@ -26,6 +26,10 @@ const PAGE_META: Record<string, PageMeta> = {
     title: "About | Yash Malik",
     description: "AI engineering interests, research questions and recent work.",
   },
+  "/resume": {
+    title: "Technical Resume | Yash Malik",
+    description: "AI/ML engineering experience, agentic RAG projects, technical skills, education and certifications.",
+  },
   "/contact": {
     title: "Contact | Yash Malik",
     description: "Contact Yash Malik about AI engineering, research collaboration and technical discussions.",

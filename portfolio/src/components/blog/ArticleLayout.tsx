@@ -3,6 +3,9 @@ import { Link } from "react-router-dom";
 import PageHeader from "../PageHeader";
 import ScrollProgress from "../ScrollProgress";
 import type { ArticleRecord } from "../../data/articles";
+import ArticleReadAloud from "./ArticleReadAloud";
+import { ArticleHistory } from "./ArticleHistory";
+import "./ArticleReadAloud.css";
 
 interface ArticleLayoutProps { article: ArticleRecord; }
 interface ArticleSection { id: string; title: string; }
@@ -74,7 +77,9 @@ export default function ArticleLayout({ article }: ArticleLayoutProps) {
       <nav className="blog-breadcrumbs" aria-label="Breadcrumb">
         <Link to="/">Home</Link><span aria-hidden="true">/</span><Link to="/blog">Blog</Link><span aria-hidden="true">/</span><span aria-current="page">{article.title}</span>
       </nav>
-      <div className="blog-article__meta"><span>{article.readingTime}</span>{article.tags.map((tag) => <span key={tag}>{tag}</span>)}</div>
+      <div className="blog-article__meta"><span className="blog-article__reading-time">{article.readingTime}</span>{article.tags.map((tag) => <span className="blog-article__tag" key={tag}>{tag}</span>)}</div>
+      <ArticleHistory article={article} />
+      <ArticleReadAloud contentRef={contentRef} />
       {sections.length > 2 && <nav className="blog-article__toc" aria-label="On this page">
         <span>On this page</span>
         <ol>
