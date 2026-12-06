@@ -12,15 +12,16 @@ export function ArticleHistory({ article }: { article: ArticleRecord }) {
   const published = formatDate(article.publishedAt);
   const updated = formatDate(article.updatedAt);
   const changes = article.changelog ?? [];
-  if (!published && !updated && changes.length === 0) return null;
+
   return <section className="article-history" aria-label="Article publication history">
     <div className="article-history__dates">
-      {published && <span>Published <time dateTime={article.publishedAt}>{published}</time></span>}
-      {updated && <span>Updated <time dateTime={article.updatedAt}>{updated}</time></span>}
+      {<span>Published {published ? <time dateTime={article.publishedAt}>{published}</time> : "date not recorded"}</span>}
+      {<span>Updated {updated ? <time dateTime={article.updatedAt}>{updated}</time> : "date not recorded"}</span>}
     </div>
-    {changes.length > 0 && <div className="article-history__changes">
+    {changes.length > 0 ? <div className="article-history__changes">
       <button type="button" aria-expanded={open} onClick={() => setOpen((value) => !value)}>{open ? "Hide" : "View"} change history ({changes.length})</button>
       {open && <ol>{changes.map((change, index) => <li key={change.date + index}><time dateTime={change.date}>{formatDate(change.date) ?? change.date}</time><p>{change.summary}</p></li>)}</ol>}
+    </div> : <span className="article-history__empty">No change notes recorded yet</span>}
     </div>}
   </section>;
 }
