@@ -13,9 +13,9 @@ Vector search helps find passages that discuss a similar idea. But similarity al
 
 A memory system needs to carry that context with the fact. Otherwise, retrieval can return an old statement beside a newer correction and leave the model to guess which one matters.
 
+For a gentle introduction, see [GeeksforGeeks: What is a Vector Database?](https://www.geeksforgeeks.org/data-science/what-is-a-vector-database/) and [What are Vector Embeddings?](https://www.geeksforgeeks.org/nlp/what-are-vector-embeddings/). The [Sentence Transformers semantic search guide](https://www.sbert.net/examples/sentence_transformer/applications/semantic-search/README.html) explains how text is embedded and how nearest-vector retrieval works. These sources explain similarity-based candidate retrieval; they do not claim that similarity alone can resolve whether a fact is current or trustworthy.
+
 <MemoryTimeline />
-
-
 
 ## Give memories relationships and a history
 
@@ -24,6 +24,10 @@ AGM (Adaptive Graph Memory) stores structured records and links between them. A 
 Relationships connect facts that refer to the same entities or depend on one another.
 
 That structure helps with questions that need more than a text match. Asking which database a service uses is different from asking which identity service it depends on. The second question needs a relationship, not another similar sentence.
+
+Readers new to graphs can start with [GeeksforGeeks: Graph Data Structure](https://www.geeksforgeeks.org/dsa/graph-data-structure/), which introduces nodes, edges, and graph representations. For the traversal idea behind exploring connected records, see [Breadth First Search (BFS)](https://www.geeksforgeeks.org/dsa/breadth-first-search-or-bfs-for-a-graph/) and [BFS vs DFS](https://www.geeksforgeeks.org/dsa/difference-between-bfs-and-dfs/).
+
+This design direction has research precedents, though the systems are not identical. [HippoRAG (NeurIPS 2024)](https://proceedings.neurips.cc/paper_files/paper/2024/hash/6ddc001d07ca4f319af96a3024f6dbd1-Abstract-Conference.html) combines knowledge graphs with Personalized PageRank for multi-hop retrieval. [From Local to Global: A Graph RAG Approach to Query-Focused Summarization](https://arxiv.org/abs/2404.16130) describes building entity graphs and using graph communities to answer broader questions. These papers motivate graph-aware retrieval; they are not evaluations of AGM.
 
 <Diagram size="compact" title="AGM write and retrieval flow" chart="flowchart TD; A[Caller supplies structured memory] --> B[Core guards and validates]; B --> C[Append event to immutable log]; C --> D[Rebuildable node and edge views]; Q[Query and scope] --> E[Keyword and vector seeds]; D --> E; E --> F[Bounded graph expansion]; F --> G[Validity, trust and scope filters]; G --> H[Ranking and evidence sufficiency]; H --> I{Enough evidence?}; I -->|Yes| J[Return memory with provenance]; I -->|No| K[Abstain with reason]" steps={[
   { title: "Structured input", focus: "Caller supplies structured memory", detail: "The caller supplies a memory record with its entity, attribute, value and relevant metadata. AGM receives structured memory rather than extracting it from raw conversation text." },
@@ -48,11 +52,15 @@ The write path reports outcomes such as `added`, `superseded`, `noop`, `conteste
 
 Conflicting facts need similar care. AGM withholds contested candidates by default in flat and graph retrieval. When a caller asks to see them, they remain marked as contested. The system does not quietly turn a disagreement into a fact.
 
+The broader research area is called temporal knowledge graphs. The [IJCAI survey on Temporal Knowledge Graph Completion](https://ijcai.org/proceedings/2023/734) explains why static facts can become misleading as relationships change over time. [Plan of Knowledge: Retrieval-Augmented Large Language Models for Temporal Knowledge Graph Question Answering](https://arxiv.org/abs/2511.04072) studies retrieval that aligns facts with the time constraints in a question. These works support the importance of temporal reasoning, but AGM's event log and `as_of` behaviour are implementation choices specific to this project.
+
 ## Retrieval needs a second pass
 
 AGM starts with candidate seeds from FTS5 keyword matching and vector similarity. The search runs within the supplied tenant, project, time, and trust scope. Its default embedder uses deterministic feature hashing, so this is a hybrid keyword-and-vector path, not a claim that the system has the semantic quality of a modern sentence-embedding model.
 
 For relational questions, graph retrieval can expand from the seed entities through bounded, one-hop relationships. The system then applies validity and scope checks, ranks the candidates, and decides whether the evidence supports an answer. When it does not, AGM can abstain.
+
+For the keyword side of this design, the [SQLite FTS5 documentation](https://www.sqlite.org/fts5.html) describes SQLite's full-text search module. For the vector side, [GeeksforGeeks: Cosine Similarity](https://www.geeksforgeeks.org/dbms/cosine-similarity/) provides a basic explanation of a common vector-similarity measure, while the [Sentence Transformers retrieve-and-rerank guide](https://www.sbert.net/examples/sentence_transformer/applications/retrieve_rerank/README.html) explains a two-stage retrieval pattern. AGM's default feature-hashing embedder is deliberately simpler than a learned sentence-transformer model.
 
 <Diagram size="large" title="Two-stage retrieval" chart="flowchart LR; A[Query] --> B[Keyword and vector seeds]; B --> C[Seed candidates]; C --> D[Bounded one-hop expansion]; D --> E[Filter and rank]; E --> F{Sufficient evidence?}; F -->|Yes| G[Return current candidates]; F -->|No| H[Abstain]" steps={[
   { title: "Query", focus: "Query", detail: "The caller supplies a question together with tenant, project and temporal scope. Scope limits which memories are eligible." },
@@ -75,11 +83,15 @@ Retrieved memories are data, not instructions. A downstream agent should not exe
 
 Source spans connect facts to parts of the episode that supplied them. This makes it possible to inspect where a claim came from. Trust metadata still does not prove that a claim is true; it gives the caller context for deciding how to treat it.
 
+For a recent research discussion of provenance in graph-based retrieval, see [Why Neighborhoods Matter: Traversal Context and Provenance in Agentic GraphRAG](https://arxiv.org/abs/2605.15109) (2026). It argues that answer citations alone may not capture all the graph traversal context that influenced an answer. This is a related research direction, not proof that AGM's provenance design has been independently validated.
+
 ## Keep task state separate from long-term memory
 
 A fact about a project and the state of an unfinished task are different kinds of information. An agent resuming work may need its goal, plan, progress, decisions, open questions, files touched, tools used, and corrections. Those details help it continue a task, but they should not all become permanent facts about the world.
 
 AGM's handoff model stores this task state and can assemble a packet under a token budget for a receiving model. A readback can compare the receiver's understanding with the saved state. The packet is bounded, so the receiving model can see what context was included rather than assume the full history travelled with it.
+
+For a separate memory-architecture perspective, [Augmenting Language Models with Long-Term Memory (LongMem)](https://arxiv.org/abs/2306.07174) explores separating long-term memory storage and retrieval from the base language model. It addresses a different architecture, but offers useful background on why persistent memory needs explicit read and update mechanisms.
 
 ## What the evaluation can and cannot tell us
 
@@ -89,8 +101,39 @@ Earlier benchmark runs exposed problems with contested facts and entity hints. L
 
 The ability to abstain deserves its own evaluation. A system should be tested on whether it withholds stale or contested facts, keeps entities separate, respects scope boundaries, and avoids bringing deleted information back after a rebuild. Synthetic tests help find these failures, but they cannot establish how the system will behave with real user histories. That requires a separate evaluation with consent, de-identification, and a fixed protocol.
 
+For evaluation design, [LongMemEval: Benchmarking Chat Assistants on Long-Term Interactive Memory](https://arxiv.org/abs/2410.10813) provides a benchmark for long-term interactive memory. [Evaluating Very Long-Term Conversational Memory of LLM Agents](https://aclanthology.org/2024.acl-long.747/) is another useful reference for multi-session conversational memory. They can inform future AGM evaluation, but the synthetic tests described above are not LongMemEval results and should not be presented as such.
+
 ## The question to keep asking
 
 When an agent retrieves a memory, the next question should be whether that memory is still valid, where it came from, and whether it supports the decision at hand.
 
 AGM puts those checks around structured memory, event history, graph relationships, hybrid retrieval, and task handoffs. The remaining work is to keep testing the cases where memory systems can mislead an agent: facts change, sources disagree, or the evidence runs out.
+
+## Further reading
+
+The links below are grouped by what they help explain. GeeksforGeeks provides introductory explanations; the papers are research references; the official documentation describes the underlying tools used in this article.
+
+**Foundational concepts**
+- [Graph Data Structure — GeeksforGeeks](https://www.geeksforgeeks.org/dsa/graph-data-structure/)
+- [Breadth First Search — GeeksforGeeks](https://www.geeksforgeeks.org/dsa/breadth-first-search-or-bfs-for-a-graph/)
+- [BFS vs DFS — GeeksforGeeks](https://www.geeksforgeeks.org/dsa/difference-between-bfs-and-dfs/)
+- [What is a Vector Database? — GeeksforGeeks](https://www.geeksforgeeks.org/data-science/what-is-a-vector-database/)
+- [What are Vector Embeddings? — GeeksforGeeks](https://www.geeksforgeeks.org/nlp/what-are-vector-embeddings/)
+- [Cosine Similarity — GeeksforGeeks](https://www.geeksforgeeks.org/dbms/cosine-similarity/)
+
+**Research papers**
+- [HippoRAG: Neurobiologically Inspired Long-Term Memory for Large Language Models — NeurIPS 2024](https://proceedings.neurips.cc/paper_files/paper/2024/hash/6ddc001d07ca4f319af96a3024f6dbd1-Abstract-Conference.html)
+- [From Local to Global: A Graph RAG Approach to Query-Focused Summarization — arXiv:2404.16130](https://arxiv.org/abs/2404.16130)
+- [Temporal Knowledge Graph Completion: A Survey — IJCAI 2023](https://ijcai.org/proceedings/2023/734)
+- [Plan of Knowledge: Retrieval-Augmented Large Language Models for Temporal Knowledge Graph Question Answering — arXiv:2511.04072](https://arxiv.org/abs/2511.04072)
+- [Why Neighborhoods Matter: Traversal Context and Provenance in Agentic GraphRAG — arXiv:2605.15109](https://arxiv.org/abs/2605.15109)
+- [Augmenting Language Models with Long-Term Memory — arXiv:2306.07174](https://arxiv.org/abs/2306.07174)
+- [LongMemEval: Benchmarking Chat Assistants on Long-Term Interactive Memory — arXiv:2410.10813](https://arxiv.org/abs/2410.10813)
+- [Evaluating Very Long-Term Conversational Memory of LLM Agents — ACL 2024](https://aclanthology.org/2024.acl-long.747/)
+
+**Official technical documentation**
+- [SQLite FTS5](https://www.sqlite.org/fts5.html)
+- [Sentence Transformers: Semantic Search](https://www.sbert.net/examples/sentence_transformer/applications/semantic-search/README.html)
+- [Sentence Transformers: Retrieve and Rerank](https://www.sbert.net/examples/sentence_transformer/applications/retrieve_rerank/README.html)
+
+These sources explain related concepts and prior systems. They do not independently validate AGM or its benchmark results.
