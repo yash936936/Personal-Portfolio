@@ -642,3 +642,15 @@
   .article-diagram__tools { right: .45rem; }
   .article-diagram--expanded .article-diagram__tools { right: .45rem; }
 }
+
+
+.article-diagram__fallback {
+  display: grid;
+  min-height: 180px;
+  place-items: center;
+  padding: 2rem;
+  color: var(--color-muted);
+  font-size: .8rem;
+  line-height: 1.7;
+  text-align: center;
+}

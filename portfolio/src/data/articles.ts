@@ -13,11 +13,13 @@ export interface ArticleMetadata {
   relatedWork?: Array<{ label: string; slug: string }>;
 }
 
+type ArticleComponent = ComponentType<Record<string, unknown>>;
+
 export interface ArticleRecord extends ArticleMetadata {
-  Content: LazyExoticComponent<ComponentType<Record<string, unknown>>>;
+  Content: LazyExoticComponent<ArticleComponent>;
 }
 
-const modules = import.meta.glob<{ default: ComponentType<Record<string, unknown>> }>(
+const modules = import.meta.glob<{ default: ArticleComponent }>(
   "../../content/articles/*.mdx",
 );
 
@@ -25,10 +27,14 @@ export const allArticleMetadata = metadata as ArticleMetadata[];
 export const articles: ArticleRecord[] = allArticleMetadata
   .filter((article) => article.published)
   .map((article) => {
-    const loadModule = modules[`../../content/articles/${article.slug}.mdx`];
-    if (!loadModule) throw new Error(`Missing MDX content for article: ${article.slug}`);
+    const loadModule = modules["../../content/articles/" + article.slug + ".mdx"];
+    if (!loadModule) throw new Error("Missing MDX content for article: " + article.slug);
     return { ...article, Content: lazy(loadModule) };
   })
-  .sort((a, b) => Number(Boolean(b.featured)) - Number(Boolean(a.featured)) || a.title.localeCompare(b.title));
+  .sort((a, b) =>
+    Number(Boolean(b.featured)) - Number(Boolean(a.featured)) ||
+    a.title.localeCompare(b.title),
+  );
 
-export const getArticle = (slug: string) => articles.find((article) => article.slug === slug);
+export const getArticle = (slug: string) =>
+  articles.find((article) => article.slug === slug);

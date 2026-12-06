@@ -4,7 +4,7 @@ import PageHeader from "../components/PageHeader";
 import ScrollProgress from "../components/ScrollProgress";
 import Reveal from "../components/Reveal";
 import ArticleLayout from "../components/blog/ArticleLayout";
-import { articles } from "../data/articles";
+import { articles } from "@/data/articles";
 import "katex/dist/katex.min.css";
 import "highlight.js/styles/github-dark.css";
 import "./Blog.css";

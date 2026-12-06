@@ -1,5 +1,29 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
+  "cleanUrls": true,
+  "redirects": [
+    {
+      "source": "/:path*",
+      "has": [
+        {
+          "type": "host",
+          "value": "personal-portfolio-yashmalik.vercel.app"
+        }
+      ],
+      "destination": "https://yash-malik.vercel.app/:path*",
+      "permanent": true
+    },
+    {
+      "source": "/writing",
+      "destination": "/blog",
+      "permanent": true
+    },
+    {
+      "source": "/writing/:slug",
+      "destination": "/blog/:slug",
+      "permanent": true
+    }
+  ],
   "headers": [
     {
       "source": "/(.*)",
@@ -33,12 +57,6 @@
           "value": "same-origin"
         }
       ]
-    }
-  ],
-  "rewrites": [
-    {
-      "source": "/(.*)",
-      "destination": "/index.html"
     }
   ]
 }

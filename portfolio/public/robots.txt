@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://personal-portfolio-yashmalik.vercel.app/sitemap.xml
+Sitemap: https://yash-malik.vercel.app/sitemap.xml
