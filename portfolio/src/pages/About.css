@@ -166,26 +166,8 @@
   font-size: 24px;
   color: var(--color-ink);
 }
-.reveal-card__content {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-.reveal-card__content p {
-  color: #fff;
-  font-size: 13px;
-  font-weight: 500;
-  opacity: 0;
-  transform: translateY(10px);
-  transition: opacity .4s .2s, transform .4s .2s;
-}
-.reveal-card:hover .reveal-card__cover { transform: scaleY(0); }
-.reveal-card:hover .reveal-card__content p {
-  opacity: 1;
-  transform: translateY(0);
-}
+.reveal-card__content { display: none; }
+.reveal-card__cover { transform: none; }
 @media (max-width: 980px) {
   .about__container { grid-template-columns: 1fr; gap: 38px; }
   .about__sidebar { display: none; }
