@@ -22,6 +22,7 @@ export default function Contact() {
     const formElement = event.currentTarget;
     if (TURNSTILE_SITE_KEY && !turnstileToken) { setStatus("error"); return; }
     setStatus("loading");
+    document.dispatchEvent(new Event("portfolio:loading-start"));
     setTurnstileError(false);
     const formData = new FormData(formElement);
     const payload = { ...Object.fromEntries(formData), ...(TURNSTILE_SITE_KEY ? { turnstileToken } : {}) };
@@ -42,6 +43,8 @@ export default function Contact() {
         setTurnstileToken(null);
         setTurnstileReset((value) => value + 1);
       }
+    } finally {
+      document.dispatchEvent(new Event("portfolio:loading-end"));
     }
   };
 
