@@ -1,4 +1,5 @@
 import "./ProjectRow.css";
+import RepositoryLink from "./RepositoryLink";
 
 interface ProjectRowProps {
   title: string;
@@ -39,19 +40,13 @@ export default function ProjectRow({
     <div className="project-pill" style={{ "--row-color": color } as React.CSSProperties}>
       <span className="project-pill__fill" aria-hidden="true" />
       {destination ? (
-        <a
-          href={destination}
-          target={isExternal ? "_blank" : undefined}
-          rel={isExternal ? "noopener noreferrer" : undefined}
-          className="project-pill__link"
-          data-cursor="link"
-        >
+        {isExternal && github ? <RepositoryLink href={destination} className="project-pill__link" data-cursor="link"> : <a href={destination} className="project-pill__link" data-cursor="link">
           <span className="project-pill__badge" aria-hidden="true" />
           <span className="project-pill__text">
             <span className="project-pill__title">{title}</span>
             <span className="project-pill__sub">{category} · {year}</span>
           </span>
-        </a>
+        {isExternal && github ? </RepositoryLink> : </a>}
       ) : (
         <div className="project-pill__link" aria-disabled="true">
           <span className="project-pill__badge" aria-hidden="true" />
@@ -62,16 +57,14 @@ export default function ProjectRow({
         </div>
       )}
       {github && (
-        <a
+        <RepositoryLink
           href={github}
-          target="_blank"
-          rel="noopener noreferrer"
           className="project-pill__cta"
           aria-label={`View ${title} on GitHub`}
           data-cursor="link"
         >
           <GithubMark />
-        </a>
+        </RepositoryLink>
       )}
     </div>
   );
