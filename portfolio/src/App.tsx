@@ -3,6 +3,7 @@ import Nav from "./components/Nav";
 import Footer from "./components/Footer";
 import RouteMetadata from "./components/RouteMetadata";
 import SiteAnalytics from "./components/SiteAnalytics";
+import GlobalNavigationFeedback from "./components/GlobalNavigationFeedback";
 import { useScrollToTop } from "./hooks/useScrollToTop";
 import Home from "./pages/Home";
 import Work from "./pages/Work";
@@ -55,6 +56,7 @@ export default function App() {
   return <>
     <a className="skip-link" href="#main-content">Skip to main content</a>
     <SiteAnalytics />
+    <GlobalNavigationFeedback />
     <Nav />
     <main id="main-content" tabIndex={-1}><Shell /></main>
     <Footer />
