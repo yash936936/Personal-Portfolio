@@ -6,6 +6,7 @@ import Reveal from "../components/Reveal";
 import { projects } from "../data/content";
 import { projectDetails } from "../data/projectDetails";
 import { GitHubActivity } from "../components/GitHubActivity";
+import RepositoryLink from "../components/RepositoryLink";
 import "./Work.css";
 
 const featuredSlugs = ["agm", "sysdesign-ai", "coding-harness"];
@@ -47,7 +48,7 @@ function FeaturedProject({ slug, index }: { slug: string; index: number }) {
         </div>
         <footer className="work-feature__footer">
           <div className="work-stack" aria-label="Technology stack">{project.stack.map((skill) => <span key={skill}>{skill}</span>)}</div>
-          <a href={project.github} target="_blank" rel="noopener noreferrer">View repository</a>
+          <RepositoryLink href={project.github}>View repository</RepositoryLink>
         </footer>
       </article>
     </Reveal>
@@ -91,7 +92,7 @@ export default function Work() {
                 <h3>{project.title}</h3><p>{project.description}</p>
                 <div className="work-stack">{project.stack.slice(0, 5).map((skill) => <span key={skill}>{skill}</span>)}</div>
               </div>
-              <a href={project.github} target="_blank" rel="noopener noreferrer" aria-label={"View " + project.title + " repository"}>Repository ↗</a>
+              <RepositoryLink href={project.github} aria-label={"View " + project.title + " repository"}>Repository ↗</RepositoryLink>
             </article>
           ))}
         </div>
