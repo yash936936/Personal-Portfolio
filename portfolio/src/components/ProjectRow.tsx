@@ -34,7 +34,6 @@ export default function ProjectRow({
   github,
 }: ProjectRowProps) {
   const destination = github ?? href;
-  const isExternal = Boolean(destination?.startsWith("http"));
 
   return (
     <div className="project-pill" style={{ "--row-color": color } as React.CSSProperties}>
