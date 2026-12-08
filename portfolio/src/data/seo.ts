@@ -14,6 +14,10 @@ const PAGE_META: Record<string, PageMeta> = {
     title: "Yash Malik | AI Systems Engineer",
     description: "AI systems engineering, agentic workflows, software development and applied machine learning.",
   },
+  "/repo-private": {
+    title: "Private Repository | Yash Malik",
+    description: "This GitHub repository is not publicly accessible. Contact Yash Malik for more information or access.",
+  },
   "/work": {
     title: "Work and Architecture Notes | Yash Malik",
     description: "Technical case studies and architecture notes for AI and software builds.",
@@ -95,8 +99,9 @@ export function getPageSEO(pathname: string) {
   const normalizedPath = pathname === "/" ? "/" : pathname.replace(/\/+$/, "");
   const article = getBlogPost(normalizedPath);
   const workItem = getWorkItem(normalizedPath);
-  const meta = resolvePageMeta(normalizedPath);
-  const knownPath = Boolean(PAGE_META[normalizedPath] || article || workItem);
+  const isRepositoryGate = normalizedPath.startsWith("/repository/");
+  const meta = isRepositoryGate ? { title: "Checking Repository | Yash Malik", description: "Checking public access to this project repository." } : resolvePageMeta(normalizedPath);
+  const knownPath = Boolean(PAGE_META[normalizedPath] || article || workItem || isRepositoryGate);
   const canonical = new URL(normalizedPath, SITE_URL).toString();
   const image = article ? SITE_URL + "/og/blog/" + article.slug + ".svg" : SOCIAL_IMAGE;
   const imageAlt = article
@@ -158,7 +163,7 @@ export function getPageSEO(pathname: string) {
     canonical,
     image,
     imageAlt,
-    robots: knownPath ? "index, follow" : "noindex, follow",
+    robots: knownPath && !isRepositoryGate ? "index, follow" : "noindex, follow",
     ogType: article ? "article" : "website",
     structuredData: {
       "@context": "https://schema.org",
