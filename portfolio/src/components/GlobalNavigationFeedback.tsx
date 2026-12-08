@@ -2,6 +2,11 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 
 const MINIMUM_FEEDBACK_MS = 520;
+const PORTFOLIO_HOSTS = new Set(["yash-malik.vercel.app", "personal-portfolio-yashmalik.vercel.app"]);
+
+function isPortfolioUrl(url: URL) {
+  return url.origin === window.location.origin || PORTFOLIO_HOSTS.has(url.hostname);
+}
 
 export default function GlobalNavigationFeedback() {
   const [visible, setVisible] = useState(false);
@@ -35,7 +40,7 @@ export default function GlobalNavigationFeedback() {
         try {
           const url = new URL(anchor.href, window.location.href);
           if (url.protocol !== "http:" && url.protocol !== "https:") return;
-          if (url.origin !== window.location.origin) {
+          if (!isPortfolioUrl(url)) {
             if (anchor.target !== "_blank") anchor.target = "_blank";
             if (anchor.rel !== "noopener noreferrer") anchor.rel = "noopener noreferrer";
           } else if (anchor.target === "_blank") {
@@ -89,7 +94,7 @@ export default function GlobalNavigationFeedback() {
       }
 
       if (url.protocol !== "http:" && url.protocol !== "https:") return;
-      const isExternal = url.origin !== window.location.origin;
+      const isExternal = !isPortfolioUrl(url);
       const isBlogArticleLink = Boolean(anchor.closest(".blog-article__content"));
 
       if (isExternal && isBlogArticleLink) {
