@@ -101,6 +101,11 @@ export default function GlobalNavigationFeedback() {
 
       if (isExternal) return;
 
+      if (/\.(?:pdf|png|jpe?g|gif|svg|webp|avif|xml|txt|zip|mp4|webm|json)$/i.test(url.pathname)) {
+        if (anchor.target === "_blank") anchor.removeAttribute("target");
+        return;
+      }
+
       if (url.pathname === window.location.pathname && url.search === window.location.search && url.hash) return;
 
       event.preventDefault();
