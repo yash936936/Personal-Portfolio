@@ -57,7 +57,7 @@ export default function ProjectRow({
             </span>
           </a>
         )
-      ) : (: (
+      ) : (
         <div className="project-pill__link" aria-disabled="true">
           <span className="project-pill__badge" aria-hidden="true" />
           <span className="project-pill__text">
