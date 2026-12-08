@@ -34,6 +34,7 @@ export default function GlobalNavigationFeedback() {
       article.querySelectorAll<HTMLAnchorElement>("a[href]").forEach((anchor) => {
         try {
           const url = new URL(anchor.href, window.location.href);
+          if (url.protocol !== "http:" && url.protocol !== "https:") return;
           if (url.origin !== window.location.origin) {
             if (anchor.target !== "_blank") anchor.target = "_blank";
             if (anchor.rel !== "noopener noreferrer") anchor.rel = "noopener noreferrer";
@@ -87,6 +88,7 @@ export default function GlobalNavigationFeedback() {
         return;
       }
 
+      if (url.protocol !== "http:" && url.protocol !== "https:") return;
       const isExternal = url.origin !== window.location.origin;
       const isBlogArticleLink = Boolean(anchor.closest(".blog-article__content"));
 
