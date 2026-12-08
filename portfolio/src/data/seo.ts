@@ -92,7 +92,7 @@ export function resolvePageMeta(pathname: string): PageMeta {
 }
 
 export function getStaticPaths() {
-  return Object.keys(PAGE_META);
+  return Object.keys(PAGE_META).filter((path) => path !== "/repo-private");
 }
 
 export function getPageSEO(pathname: string) {
@@ -163,7 +163,7 @@ export function getPageSEO(pathname: string) {
     canonical,
     image,
     imageAlt,
-    robots: knownPath && !isRepositoryGate ? "index, follow" : "noindex, follow",
+    robots: knownPath && !isRepositoryGate && normalizedPath !== "/repo-private" ? "index, follow" : "noindex, follow",
     ogType: article ? "article" : "website",
     structuredData: {
       "@context": "https://schema.org",
