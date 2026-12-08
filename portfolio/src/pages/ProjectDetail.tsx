@@ -5,6 +5,7 @@ import { projects } from "../data/content";
 import { projectDetails } from "../data/projectDetails";
 import { ArchitectureExplorer } from "../components/ArchitectureExplorer";
 import { DecisionRecords } from "../components/DecisionRecords";
+import RepositoryLink from "../components/RepositoryLink";
 import "./ProjectDetail.css";
 
 export default function ProjectDetail() {
@@ -75,7 +76,7 @@ export default function ProjectDetail() {
         <section className="project-detail__references">
           <h3>Source material</h3>
           <div className="project-detail__reference-list">
-            <a href={project.github} target="_blank" rel="noopener noreferrer">Source repository</a>
+            <RepositoryLink href={project.github}>Source repository</RepositoryLink>
             {detail.references.map((reference) => (
               <a href={reference.href} target="_blank" rel="noopener noreferrer" key={reference.href}>{reference.label}</a>
             ))}
