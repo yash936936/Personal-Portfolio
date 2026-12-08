@@ -11,6 +11,7 @@ export default function RepositoryGate() {
       return;
     }
     const controller = new AbortController();
+    document.dispatchEvent(new Event("portfolio:loading-start"));
     const target = "https://github.com/" + owner + "/" + repo;
     fetch("https://api.github.com/repos/" + encodeURIComponent(owner) + "/" + encodeURIComponent(repo), {
       headers: { Accept: "application/vnd.github+json" },
@@ -25,6 +26,8 @@ export default function RepositoryGate() {
       }
     }).catch(() => {
       if (!controller.signal.aborted) window.location.replace(target);
+    }).finally(() => {
+      document.dispatchEvent(new Event("portfolio:loading-end"));
     });
     return () => controller.abort();
   }, [owner, repo, navigate]);
