@@ -1,0 +1,32 @@
+
+/* Global navigation feedback */
+.global-loading {
+  position: fixed;
+  z-index: 3000;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 3px;
+  overflow: hidden;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 140ms ease;
+}
+.global-loading--visible { opacity: 1; }
+.global-loading__bar {
+  display: block;
+  width: 38%;
+  height: 100%;
+  transform: translateX(-110%);
+  background: linear-gradient(90deg, transparent, var(--color-primary), #e4a17f);
+  box-shadow: 0 0 12px color-mix(in srgb, var(--color-primary) 42%, transparent);
+}
+.global-loading--visible .global-loading__bar { animation: global-loading-travel 850ms var(--ease-out-quart) infinite; }
+@keyframes global-loading-travel {
+  0% { transform: translateX(-110%); }
+  100% { transform: translateX(370%); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .global-loading { transition: none; }
+  .global-loading--visible .global-loading__bar { width: 100%; transform: none; animation: none; }
+}
