@@ -8,10 +8,12 @@ export default function GlobalNavigationFeedback() {
   const navigate = useNavigate();
   const location = useLocation();
   const timerRef = useRef<number | null>(null);
+  const pendingRef = useRef(0);
 
   const showFeedback = useCallback(() => {
     setVisible(true);
     if (timerRef.current !== null) window.clearTimeout(timerRef.current);
+    if (pendingRef.current > 0) return;
     timerRef.current = window.setTimeout(() => {
       setVisible(false);
       timerRef.current = null;
@@ -33,8 +35,8 @@ export default function GlobalNavigationFeedback() {
         try {
           const url = new URL(anchor.href, window.location.href);
           if (url.origin !== window.location.origin) {
-            anchor.target = "_blank";
-            anchor.rel = "noopener noreferrer";
+            if (anchor.target !== "_blank") anchor.target = "_blank";
+            if (anchor.rel !== "noopener noreferrer") anchor.rel = "noopener noreferrer";
           } else if (anchor.target === "_blank") {
             anchor.removeAttribute("target");
             anchor.removeAttribute("rel");
@@ -47,9 +49,28 @@ export default function GlobalNavigationFeedback() {
 
     normalizeBlogLinks();
     const observer = new MutationObserver(normalizeBlogLinks);
-    observer.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["href", "target"] });
+    observer.observe(document.body, { childList: true, subtree: true });
     return () => observer.disconnect();
   }, [location.pathname]);
+
+  useEffect(() => {
+    const onPendingStart = () => {
+      pendingRef.current += 1;
+      if (timerRef.current !== null) window.clearTimeout(timerRef.current);
+      timerRef.current = null;
+      setVisible(true);
+    };
+    const onPendingEnd = () => {
+      pendingRef.current = Math.max(0, pendingRef.current - 1);
+      if (pendingRef.current === 0) showFeedback();
+    };
+    document.addEventListener("portfolio:loading-start", onPendingStart);
+    document.addEventListener("portfolio:loading-end", onPendingEnd);
+    return () => {
+      document.removeEventListener("portfolio:loading-start", onPendingStart);
+      document.removeEventListener("portfolio:loading-end", onPendingEnd);
+    };
+  }, [showFeedback]);
 
   useEffect(() => {
     const onDocumentClick = (event: MouseEvent) => {
@@ -70,8 +91,8 @@ export default function GlobalNavigationFeedback() {
       const isBlogArticleLink = Boolean(anchor.closest(".blog-article__content"));
 
       if (isExternal && isBlogArticleLink) {
-        anchor.target = "_blank";
-        anchor.rel = "noopener noreferrer";
+        if (anchor.target !== "_blank") anchor.target = "_blank";
+        if (anchor.rel !== "noopener noreferrer") anchor.rel = "noopener noreferrer";
         showFeedback();
         return;
       }
@@ -94,7 +115,6 @@ export default function GlobalNavigationFeedback() {
     <div className={"global-loading " + (visible ? "global-loading--visible" : "")} aria-hidden="true">
       <span className="global-loading__bar" />
       <span className="global-loading__glow" />
-      <span className="sr-only" role="status">Loading page</span>
     </div>
   );
 }
