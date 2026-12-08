@@ -34,9 +34,9 @@ export default function GlobalNavigationFeedback() {
 
   useEffect(() => {
     const normalizeBlogLinks = () => {
-      const article = document.querySelector(".blog-article__content");
-      if (!article) return;
-      article.querySelectorAll<HTMLAnchorElement>("a[href]").forEach((anchor) => {
+      const blogPage = document.querySelector(".blog-page");
+      if (!blogPage) return;
+      blogPage.querySelectorAll<HTMLAnchorElement>("a[href]").forEach((anchor) => {
         try {
           const url = new URL(anchor.href, window.location.href);
           if (url.protocol !== "http:" && url.protocol !== "https:") return;
@@ -95,7 +95,7 @@ export default function GlobalNavigationFeedback() {
 
       if (url.protocol !== "http:" && url.protocol !== "https:") return;
       const isExternal = !isPortfolioUrl(url);
-      const isBlogArticleLink = Boolean(anchor.closest(".blog-article__content"));
+      const isBlogArticleLink = Boolean(anchor.closest(".blog-page"));
 
       if (isExternal && isBlogArticleLink) {
         if (anchor.target !== "_blank") anchor.target = "_blank";
