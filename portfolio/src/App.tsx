@@ -10,6 +10,8 @@ import ProjectDetail from "./pages/ProjectDetail";
 import ProjectCompare from "./pages/ProjectCompare";
 import Blog from "./pages/Blog";
 import NotFound from "./pages/NotFound";
+import RepositoryGate from "./pages/RepositoryGate";
+import PrivateRepository from "./pages/PrivateRepository";
 import ServiceAI from "./pages/ServiceAI";
 import ServiceWeb from "./pages/ServiceWeb";
 import ServiceInfrastructure from "./pages/ServiceInfrastructure";
@@ -29,6 +31,8 @@ function Shell() {
     <Routes>
       <Route path="/" element={<Home />} />
       <Route path="/work" element={<Work />} />
+      <Route path="/repository/:owner/:repo" element={<RepositoryGate />} />
+      <Route path="/repo-private" element={<PrivateRepository />} />
       <Route path="/work/compare" element={<ProjectCompare />} />
       <Route path="/work/:slug" element={<ProjectDetail />} />
       <Route path="/blog" element={<Blog />} />
