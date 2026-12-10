@@ -1,0 +1,368 @@
+import { Diagram } from "../../src/components/blog/Diagram";
+
+*Connecting structured memory, observability and verified experience in autonomous multi-agent systems.*
+
+<aside>
+  **Article type:** Research and architecture proposal  
+  **Status:** Conceptual design. RELR and the integrated swarm architecture described here have not been implemented or evaluated.
+</aside>
+
+An agent can retrieve the right memory and still make the wrong decision.
+
+The fact may be outdated. Its source may be unreliable. A later event may have corrected it. Or the memory may be accurate but irrelevant to the task the agent is handling now.
+
+The same problem appears when agents work together. One agent retrieves a stale fact, another builds a plan around it, and a third verifies the result using the same flawed context. The system may record the failed run in its logs. It may even store a reflection about what went wrong. Yet the next run can repeat the mistake.
+
+This is where memory architecture and agent observability meet.
+
+A memory system needs to answer whether a record is current, where it came from, what it connects to and whether its evidence is sufficient. An autonomous swarm needs one more capability: it must be able to examine what happened across an entire execution, decide which lessons are supported by evidence, and make those lessons available when similar situations arise.
+
+I propose a trust-aware multi-agent architecture with a recursive learning subsystem called **Recursive Experience Learning and Recovery (RELR)**. The architecture builds on ideas already explored in structured, temporal and provenance-aware memory. RELR adds a controlled process for turning execution traces into candidate experiences, validating them, and reusing approved lessons.
+
+The central research question is:
+
+> **Can a multi-agent system reduce repeated failures by converting its execution history into verified, context-aware experience, without allowing unverified reflections to become trusted knowledge?**
+
+This article presents a proposed design, not a completed integration or an evaluated prototype.
+
+## 1. Memory retrieval is only one part of the problem
+
+Semantic search is useful for finding passages that discuss a similar subject. It does not establish whether a retrieved fact is current, whether a newer record supersedes it, or whether the source should be trusted.
+
+That distinction matters in an agent swarm because one retrieved memory can influence several later decisions. If a research agent retrieves an outdated dependency, a planning agent may build its workflow around it. An execution agent may then act on the plan. By the time verification catches the problem, several agents may have repeated the original assumption.
+
+The memory problem is familiar: similarity finds candidates, while validity, provenance, relationships and evidence determine whether those candidates can support a decision.
+
+The swarm adds a second problem. When an execution fails, the system needs to know whether the cause was a bad memory, missing context, a planning decision, a tool failure, a faulty handoff or a verification gap. A final error message rarely contains enough information to tell these apart.
+
+That is why the proposed design connects three layers:
+
+| Layer | Question it answers | Main responsibility |
+|---|---|---|
+| Structured memory | What do we know, and under what conditions is it valid? | Preserve facts, relationships, time, provenance and trust metadata. |
+| Observability | What happened during this execution? | Preserve traces, tool interactions, decisions, handoffs and outcomes. |
+| Experience learning | What should the system reuse or change next time? | Attribute outcomes, validate candidate lessons and manage experience reuse. |
+
+These layers inform one another, but they should not be collapsed into one component.
+
+## 2. Start with the memory model
+
+The existing AGM direction provides a useful foundation for the memory side of this proposal. AGM is designed around structured records, relationships, temporal information, provenance, trust metadata and explicit handling of contested information. Its retrieval approach combines keyword and vector candidates with bounded graph expansion, scope checks and an evidence decision.
+
+That design matters to RELR because an experience should not be stored as an unqualified paragraph and then treated as a fact.
+
+A reusable experience needs context. It should identify what happened, which agent or tool was involved, which environment applied, what evidence supports the explanation, and when the lesson should no longer be used.
+
+For example, consider this candidate lesson:
+
+> Before retrying a failed API request, validate the required parameters against the API version used by the current task.
+
+That lesson may be useful for one API and version. It should not become a universal instruction for every tool. The memory record needs a scope, provenance and validation state.
+
+The proposed integration therefore treats AGM-like structured memory as the knowledge layer and RELR as the process that proposes, validates and maintains experience records. This is a design relationship, not a claim that RELR is already integrated into AGM.
+
+## 3. The proposed system has two connected cycles
+
+A multi-agent system has an operational job: complete the task. RELR has a different job: inspect the execution and prepare useful experience for later tasks.
+
+Keeping those jobs separate makes the design easier to reason about. The learning process can analyse a completed or safely checkpointed execution without silently changing the instructions of agents that are still working.
+
+### Operational cycle
+
+A coordinator receives the task, breaks it into work, assigns roles, collects results and manages verification. Specialised agents may handle research, reasoning, tool execution and recovery. The exact number of agents is a deployment choice; the roles do not require separate foundation models.
+
+### Learning cycle
+
+The learning subsystem observes the operational cycle, analyses its traces, generates candidate explanations, validates them and writes approved experiences to governed memory. Future tasks can retrieve those experiences when their context matches.
+
+<Diagram size="large" title="Operational and experience-learning cycles" chart="flowchart TB; TASK[Incoming task] --> COORD[Coordinator]; COORD --> AGENTS[Research, reasoning and execution agents]; AGENTS --> VERIFY[Verification]; VERIFY --> DECISION{Requirements met?}; DECISION -->|No| RECOVER[Recovery or retry]; RECOVER --> COORD; DECISION -->|Yes| RESULT[Task result]; AGENTS --> OBS[Execution observability]; VERIFY --> OBS; RECOVER --> OBS; OBS --> EIE[Experience Intelligence Engine]; EIE --> ATTR[Outcome and failure attribution]; ATTR --> CAND[Candidate experience]; CAND --> VALIDATE[Evidence-based validation]; VALIDATE -->|Rejected or uncertain| HOLD[Quarantine or review]; VALIDATE -->|Approved| FIREWALL[Memory governance checks]; FIREWALL --> MEMORY[(Structured experience memory)]; MEMORY --> RETRIEVE[Context-aware retrieval]; RETRIEVE --> COORD" />
+
+The arrows show the intended information flow. They do not imply that every box must run as a separate service.
+
+## 4. The swarm needs traceable execution, not just error logs
+
+A log line such as `API request failed` says very little about why the operation failed. It does not show which agent made the request, what context it received, which memory it retrieved, what parameters it sent or whether another agent had already changed the task state.
+
+RELR needs execution traces that preserve enough context to reconstruct the relevant part of a run.
+
+A trace could include:
+
+- Task, trace and span identifiers.
+- Agent identity, role and workflow state.
+- Input context and references to retrieved memories.
+- Tool calls, parameters, responses and error details.
+- Messages and handoffs between agents.
+- Decisions, retries and recovery attempts.
+- Verification evidence and final task outcome.
+- Timing and resource measurements where relevant.
+
+[OpenTelemetry context propagation](https://opentelemetry.io/docs/concepts/context-propagation/) is a possible foundation for connecting work across distributed processes. It provides mechanisms for carrying trace context between services. Agent-specific fields, memory references and workflow events would need to be added by the proposed system.
+
+Trace collection also creates a data-handling responsibility. Credentials, private prompts and personal information should not be copied into long-lived experience records. Redaction, access controls and retention rules need to apply before traces are used for learning.
+
+## 5. Attribute the failure before writing a lesson
+
+Suppose an execution agent calls an API with a missing parameter. The request fails. The agent retries with the same parameters and receives the same response.
+
+A quick reflection might say, "The API was unavailable." That explanation is possible, but the trace may show that the service was healthy and the request was malformed.
+
+The Experience Intelligence Engine (EIE) is the proposed analysis component that examines this evidence. It should compare the failure with the preceding context, tool contract, retrieved memory and related events.
+
+A useful first step is to classify the observed problem:
+
+| Failure class | Example |
+|---|---|
+| Memory | The agent used a superseded or out-of-scope record. |
+| Context | The task omitted information required for the decision. |
+| Planning | The workflow selected an unsuitable sequence or delegation. |
+| Reasoning | The conclusion did not follow from the available evidence. |
+| Tool execution | The request violated a tool contract or the tool failed. |
+| Coordination | A handoff lost information or two agents duplicated work. |
+| Verification | An incorrect or unsupported result passed a check. |
+| Infrastructure | A network, service or resource problem interrupted execution. |
+
+Classification is not causal proof. A single run may contain several interacting causes. The EIE should preserve competing explanations when the evidence does not distinguish them.
+
+It should also learn from successful runs. A verified execution may reveal a useful tool sequence, a good delegation pattern or a recovery that avoided unnecessary retries. The final outcome alone is not enough, though: a correct answer can still come from a fragile process.
+
+## 6. Convert traces into candidate experiences
+
+After examining a run, the EIE can propose a structured experience. It should keep observed facts separate from its interpretation.
+
+An illustrative record might look like this:
+
+```json
+{
+  "experience_id": "EXP-001",
+  "trace_id": "TRACE-001",
+  "category": "tool_execution",
+  "observed_failure": "API rejected a request",
+  "root_cause_hypothesis": "A required parameter was omitted",
+  "evidence_refs": [
+    "tool_request_span",
+    "api_response_span",
+    "api_schema_version"
+  ],
+  "proposed_lesson": "Validate required parameters before retrying",
+  "proposed_recovery": "Check the request against the active API schema",
+  "scope": {
+    "tool": "example_api",
+    "version": "v2"
+  },
+  "validation_status": "pending"
+}
+```
+
+This is a proposed data shape, not an existing AGM or RELR record format.
+
+The distinction between an observation and a hypothesis is important. "The request omitted parameter X" may be directly visible in the trace. "The agent omitted X because it retrieved stale documentation" is a causal explanation that needs more evidence.
+
+A candidate record should retain references to its supporting trace spans rather than copying an entire conversation into memory. That makes later review possible and limits unnecessary data duplication.
+
+## 7. Reflection is not validation
+
+An agent can explain its own failure and still be wrong about the cause. If the system writes every reflection into trusted memory, an incorrect explanation can spread across the swarm.
+
+Consider three possible explanations for the same failed request:
+
+1. The API service was unavailable.
+2. The request omitted a required parameter.
+3. The agent used documentation for an older API version.
+
+The trace may support the second and third explanations while contradicting the first. A reflection model should not decide this alone.
+
+The proposed validation stage checks candidate lessons against independent evidence where possible:
+
+- Compare request parameters with the active tool schema.
+- Check the API version and documentation used by the task.
+- Reproduce the recovery in an isolated environment when safe.
+- Compare the same failure pattern across multiple traces.
+- Ask a separate verifier or human reviewer when automated evidence is insufficient.
+
+Some lessons cannot be validated automatically. In those cases, the system should preserve the candidate as uncertain or send it for review. It should not silently promote the lesson.
+
+<Diagram size="large" title="Candidate experience validation and lifecycle" chart="flowchart TD; TRACE[Observed trace] --> CAND[Candidate experience]; CAND --> EVID[Check evidence and scope]; EVID --> ENOUGH{Enough evidence?}; ENOUGH -->|No| QUAR[Quarantine or review]; ENOUGH -->|Yes| TEST[Independent validation]; TEST --> PASS{Validation passed?}; PASS -->|No| REJECT[Reject or revise]; PASS -->|Yes| APPROVE[Approved experience]; APPROVE --> MONITOR[Monitor later use]; MONITOR --> STATUS{Still applicable?}; STATUS -->|Yes| APPROVE; STATUS -->|No| DEPRECATE[Deprecate or roll back]" />
+
+The validator should not merely repeat the candidate generator's conclusion. Independence can come from a schema check, deterministic test, external evidence, a separate model or human review. Which method is appropriate depends on the type of lesson.
+
+## 8. Experience memory needs scope, time and provenance
+
+The proposed memory layer separates experiences by what they represent.
+
+**Episodic experience** records a particular execution: what happened, who acted, which tools were used and what the outcome was. It should link back to the relevant trace.
+
+**Procedural experience** stores a reusable method, such as a validated recovery sequence or a task-specific workflow. It needs conditions of use and a version.
+
+**Meta-learning records** describe how well learning and retrieval methods perform. For example, they could track whether a type of memory is useful for a particular agent role or whether a validation method often rejects false explanations.
+
+These layers should share a common governance model. Every reusable record should carry provenance, validation state, scope, time information and lifecycle status.
+
+This is where the existing AGM design direction is relevant. Temporal validity helps distinguish current guidance from an older procedure. Provenance points back to the source episode. Trust metadata helps the caller assess the record. Contested or uncertain experiences can remain withheld from ordinary retrieval until resolved.
+
+A useful experience is therefore more than a sentence embedded in a vector index. It is a record with conditions that determine whether it can be used.
+
+## 9. Retrieval should test applicability, not just similarity
+
+When a new task arrives, the swarm can search for related experiences. Semantic similarity may find candidate records, but the retrieval process should also check:
+
+- Does the experience apply to this agent role?
+- Is the same tool or API version in use?
+- Does the current environment match the record's scope?
+- Is the experience approved, contested, expired or superseded?
+- Does the current trace contain evidence that the old lesson applies?
+- Did previous uses of the experience lead to better outcomes?
+
+A retrieved experience should be presented as evidence-backed guidance. It should not become an instruction that overrides system policy or the current tool contract.
+
+The system should also record what happened after a memory was used. If a procedure repeatedly fails in its stated scope, it may be outdated, too broad or incorrectly validated. The memory should be reviewed and possibly deprecated.
+
+This gives the architecture a second feedback path: it learns from the consequences of using memory, not only from the original execution that created it.
+
+## 10. A memory firewall controls what can be learned
+
+A shared experience store creates a route through which errors can spread. A malicious tool response could contain instruction-like text. An agent could generate a misleading reflection. An old procedure could be reused after the underlying service changes.
+
+The proposed **Experience Memory Firewall** governs promotion into and retrieval from trusted experience memory.
+
+Its responsibilities include:
+
+**Provenance checks.** Preserve the origin of the experience and the trace evidence that supports it.
+
+**Validation gates.** Keep pending candidates separate from approved records.
+
+**Scope enforcement.** Restrict an experience to the tools, versions, environments and roles where it has been validated.
+
+**Conflict handling.** Detect experiences that disagree or have been superseded.
+
+**Write permissions.** Prevent an agent from directly promoting its own unverified reflection into shared trusted memory.
+
+**Lifecycle management.** Support versioning, expiry, deprecation and rollback.
+
+**Data protection.** Redact sensitive information and enforce retention and access rules.
+
+The firewall is a proposed governance component. It should also ensure that retrieved experience remains data. A memory record must never override higher-priority system instructions, access controls or required human approval for consequential actions.
+
+## 11. Continuous improvement does not have to mean continuous fine-tuning
+
+The first version of this research direction should focus on runtime learning with a fixed underlying model.
+
+The system can improve which experiences it retrieves, how it scopes them and which recovery strategies it reuses without changing model weights after every task.
+
+Three levels of learning are worth distinguishing:
+
+| Level | What changes | Main concern |
+|---|---|---|
+| Runtime experience learning | Approved episodic memories and retrieval choices | Applicability and memory quality |
+| Procedural learning | Reusable workflows and recovery procedures | Regression and version control |
+| Offline model adaptation | Model parameters trained on reviewed data | Dataset quality, evaluation and rollback |
+
+Runtime learning is the narrowest starting point. It is easier to inspect and reverse than automatic model updates. Procedural changes require broader testing because one procedure may affect many tasks. Model adaptation should remain a separate offline process based on curated data and an explicit evaluation protocol.
+
+This separation also makes the research claim testable. If task performance improves, the experiment can investigate whether the change came from better memory retrieval, better procedures or model adaptation.
+
+## 12. A candidate implementation layout
+
+The proposal does not prescribe a fixed technology stack. The components could be introduced incrementally.
+
+| Concern | Possible technology | Why it may fit |
+|---|---|---|
+| Agent orchestration | LangGraph | Explicit state and workflow transitions |
+| Distributed traces | OpenTelemetry | Trace context across services and processes |
+| Event transport | Redis Streams or a message broker | Deliver execution events to analysis workers |
+| Structured memory | AGM-style records with PostgreSQL or SQLite | Store provenance, scope, time and lifecycle state |
+| Vector candidate search | Qdrant or an existing vector index | Find semantically related experiences |
+| Trace analytics | ClickHouse or a relational store | Query repeated patterns across runs |
+| Monitoring | Grafana | Inspect execution and learning operations |
+| Validation workers | Python services and isolated test environments | Run checks appropriate to each experience type |
+
+These are candidates, not selected or integrated dependencies. An early experiment could use the existing memory store, a trace collector and a small validation worker. It does not need a distributed platform before the learning hypothesis has been tested.
+
+The main architectural boundary matters more than the product choices: raw traces, candidate experiences and trusted reusable memories must remain distinguishable.
+
+## 13. How to test whether RELR helps
+
+The central claim should be tested against simpler alternatives. A comparison could use four system configurations:
+
+| Configuration | Capabilities |
+|---|---|
+| Baseline swarm | Coordination and ordinary task execution |
+| Memory-enabled swarm | Baseline plus conventional memory retrieval |
+| Trust-aware swarm | Coordination, verification and memory governance |
+| Trust-aware swarm with RELR | The previous configuration plus validated experience learning |
+
+Tasks should include repeated tool errors, stale information, incomplete handoffs, incorrect planning assumptions and recovery scenarios. The evaluation should keep model versions, tools and task conditions fixed where possible. Held-out tasks are needed to test whether a stored lesson transfers beyond the exact example that produced it.
+
+Possible measurements include:
+
+**Repeated Failure Rate (RFR)**
+
+[
+RFR = \frac{\text{Repeated instances of previously observed failures}}{\text{Eligible task executions}}
+]
+
+**Recovery Rate (RR)**
+
+[
+RR = \frac{\text{Failed tasks successfully recovered}}{\text{Failed tasks eligible for recovery}}
+]
+
+**Memory Application Utility (MAU)**
+
+[
+MAU = \frac{\text{Evaluated memory applications that improve or correctly support the outcome}}{\text{All evaluated memory applications}}
+]
+
+These are proposed metrics, not established standards. Their denominators and success criteria would need to be fixed before running an experiment. "Improvement" should be defined per task and measured against a baseline, rather than judged by the agent's own explanation.
+
+The evaluation should also measure false memory acceptance, harmful memory reuse, stale-record retrieval, abstention quality, task success, latency, token use and learning overhead.
+
+A useful stress test would inject misleading candidate experiences and check whether the firewall keeps them out of trusted memory. Another would change a tool version and test whether version-scoped lessons are withheld when they no longer apply.
+
+No performance gain is claimed here. The architecture needs these experiments before any reliability or self-improvement claim can be made.
+
+## 14. Research questions that remain open
+
+Several parts of the design need investigation.
+
+**Causal attribution:** How can the system separate the real cause of a failure from events that happened nearby in the same trace?
+
+**Experience transfer:** When should one agent's lesson be available to another agent with a different role or permission set?
+
+**Memory decay:** How should the system identify a lesson that was once correct but no longer applies?
+
+**Adversarial experience:** Can the system detect poisoned, misleading or strategically crafted memories before they influence other agents?
+
+**Validation cost:** Which lessons justify deterministic tests, independent model review or human approval, and how should that cost be measured?
+
+**Learning stability:** Can repeated memory updates make the system oscillate between strategies or overfit to recent tasks?
+
+**Privacy:** How can trace evidence remain inspectable without retaining sensitive task content longer than necessary?
+
+These are not minor implementation questions. They determine whether recursive experience learning can be trusted in a multi-agent environment.
+
+## 15. Related research
+
+Several research directions inform parts of this proposal. None of the cited systems should be read as implementing the complete trust-aware swarm and RELR integration described here.
+
+- [Reflexion: Language Agents with Verbal Reinforcement Learning](https://arxiv.org/abs/2303.11366) (Shinn et al., 2023) studies verbal feedback and episodic memory as a way to improve later attempts without updating model weights.
+- [Voyager: An Open-Ended Embodied Agent with Large Language Models](https://arxiv.org/abs/2305.16291) (Wang et al., 2023) uses environmental feedback and a reusable skill library in an embodied agent.
+- [MemP: Exploring Agent Procedural Memory](https://arxiv.org/abs/2508.06433) (Fang et al., 2025) investigates how agents can build, retrieve and update procedural memory.
+- [Where LLM Agents Fail and How They Can Learn From Failures](https://arxiv.org/abs/2509.25370) (Zhu et al., 2025) studies agent failure types and feedback directed at identified failures.
+- [MemRL: Self-Evolving Agents via Runtime Reinforcement Learning on Episodic Memory](https://arxiv.org/abs/2601.03192) (Zhang et al., 2026) explores utility learning over episodic memory at runtime.
+- [Trajectory-Informed Memory Generation for Self-Improving Agent Systems](https://arxiv.org/abs/2603.10600) (Fang et al., 2026) examines extracting and retrieving strategies from agent trajectories.
+- [AgentDebugX: An Open-Source Toolkit for Failure Observability, Attribution, and Recovery in LLM Agents](https://arxiv.org/abs/2607.18754) (Zhu et al., 2026) is a related direction in agent failure observability and recovery.
+- [OpenTelemetry context propagation](https://opentelemetry.io/docs/concepts/context-propagation/) documents a standard mechanism for carrying trace context across distributed operations.
+
+These papers support individual ideas such as reflection, procedural memory, trajectory-based experience extraction and observability. They do not validate RELR as a whole.
+
+## 16. The design question
+
+The proposal connects two problems that are often handled separately. Structured memory determines what the system can recall and under what conditions it is valid. Observability reconstructs what happened during execution. RELR provides a proposed process for turning that history into experiences that can be checked and reused.
+
+The difficult part is deciding what deserves to become memory.
+
+A failed run can produce several plausible explanations. A successful run can contain fragile decisions. A lesson can be accurate for one tool version and wrong for the next. The system therefore needs to preserve evidence, scope every experience and monitor what happens when agents reuse it.
+
+The first research test should be narrow: choose a repeatable class of agent failure, capture the full execution trace, generate candidate recovery lessons, validate them against an independent source, and measure whether later tasks avoid the same failure without increasing unsafe memory acceptance.
+
+That experiment would tell us more than adding another reflection prompt or storing more text in a vector database.
