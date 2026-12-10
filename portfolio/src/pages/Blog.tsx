@@ -15,7 +15,7 @@ export default function Blog() {
   const [searchTerm, setSearchTerm] = useState("");
   const article = slug ? articles.find((item) => item.slug === slug) : undefined;
   const categories = ["All", ...Array.from(new Set(articles.map((item) => item.category)))];
-  const visibleArticles = useMemo(() => articles.filter((item) =>
+  const visibleArticles = useMemo(() => [...articles].sort((a, b) => new Date(b.publishedAt ?? 0).getTime() - new Date(a.publishedAt ?? 0).getTime()).filter((item) =>
     (activeCategory === "All" || item.category === activeCategory) &&
     (searchTerm.trim() === "" || [item.title, item.excerpt, item.category, ...item.tags].join(" ").toLowerCase().includes(searchTerm.trim().toLowerCase()))
   ), [activeCategory, searchTerm]);
@@ -35,7 +35,7 @@ export default function Blog() {
         {visibleArticles.map((item, index) => <Reveal key={item.slug} delay={index * 60}>
           <article className="blog-row">
             <div className="blog-row__content">
-              <div className="blog-card__meta"><span>{item.category}</span><span>{item.readingTime}</span></div>
+              <div className="blog-card__meta"><span>{item.category}</span><span>{item.readingTime}</span>{item.publishedAt && <time className="blog-card__date" dateTime={item.publishedAt}>{new Intl.DateTimeFormat("en", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" }).format(new Date(item.publishedAt))}</time>}</div>
               <h2><Link to={`/blog/${item.slug}`}>{item.title}</Link></h2>
               <p>{item.excerpt}</p>
               <div className="blog-card__tags">{item.tags.map((tag) => <span key={tag}>{tag}</span>)}</div>
