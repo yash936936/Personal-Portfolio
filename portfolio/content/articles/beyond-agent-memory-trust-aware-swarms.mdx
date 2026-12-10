@@ -23,7 +23,7 @@ The central research question is:
 
 This article presents a proposed design, not a completed integration or an evaluated prototype.
 
-## 1. Memory retrieval is only one part of the problem
+## Memory retrieval is only one part of the problem
 
 Semantic search is useful for finding passages that discuss a similar subject. It does not establish whether a retrieved fact is current, whether a newer record supersedes it, or whether the source should be trusted.
 
@@ -43,7 +43,7 @@ That is why the proposed design connects three layers:
 
 These layers inform one another, but they should not be collapsed into one component.
 
-## 2. Start with the memory model
+## Start with the memory model
 
 The existing AGM direction provides a useful foundation for the memory side of this proposal. AGM is designed around structured records, relationships, temporal information, provenance, trust metadata and explicit handling of contested information. Its retrieval approach combines keyword and vector candidates with bounded graph expansion, scope checks and an evidence decision.
 
@@ -59,7 +59,7 @@ That lesson may be useful for one API and version. It should not become a univer
 
 The proposed integration therefore treats AGM-like structured memory as the knowledge layer and RELR as the process that proposes, validates and maintains experience records. This is a design relationship, not a claim that RELR is already integrated into AGM.
 
-## 3. The proposed system has two connected cycles
+## The proposed system has two connected cycles
 
 A multi-agent system has an operational job: complete the task. RELR has a different job: inspect the execution and prepare useful experience for later tasks.
 
@@ -73,11 +73,20 @@ A coordinator receives the task, breaks it into work, assigns roles, collects re
 
 The learning subsystem observes the operational cycle, analyses its traces, generates candidate explanations, validates them and writes approved experiences to governed memory. Future tasks can retrieve those experiences when their context matches.
 
-<Diagram size="large" title="Operational and experience-learning cycles" chart="flowchart TB; TASK[Incoming task] --> COORD[Coordinator]; COORD --> AGENTS[Research, reasoning and execution agents]; AGENTS --> VERIFY[Verification]; VERIFY --> DECISION{Requirements met?}; DECISION -->|No| RECOVER[Recovery or retry]; RECOVER --> COORD; DECISION -->|Yes| RESULT[Task result]; AGENTS --> OBS[Execution observability]; VERIFY --> OBS; RECOVER --> OBS; OBS --> EIE[Experience Intelligence Engine]; EIE --> ATTR[Outcome and failure attribution]; ATTR --> CAND[Candidate experience]; CAND --> VALIDATE[Evidence-based validation]; VALIDATE -->|Rejected or uncertain| HOLD[Quarantine or review]; VALIDATE -->|Approved| FIREWALL[Memory governance checks]; FIREWALL --> MEMORY[(Structured experience memory)]; MEMORY --> RETRIEVE[Context-aware retrieval]; RETRIEVE --> COORD" />
+<Diagram size="large" title="Operational and experience-learning cycles" chart="flowchart TB; TASK[Incoming task] --> COORD[Coordinator]; COORD --> AGENTS[Research, reasoning and execution agents]; AGENTS --> VERIFY[Verification]; VERIFY --> DECISION{Requirements met?}; DECISION -->|No| RECOVER[Recovery or retry]; RECOVER --> COORD; DECISION -->|Yes| RESULT[Task result]; AGENTS --> OBS[Execution observability]; VERIFY --> OBS; RECOVER --> OBS; OBS --> EIE[Experience Intelligence Engine]; EIE --> ATTR[Outcome and failure attribution]; ATTR --> CAND[Candidate experience]; CAND --> VALIDATE[Evidence-based validation]; VALIDATE -->|Rejected or uncertain| HOLD[Quarantine or review]; VALIDATE -->|Approved| FIREWALL[Memory governance checks]; FIREWALL --> MEMORY[(Structured experience memory)]; MEMORY --> RETRIEVE[Context-aware retrieval]; RETRIEVE --> COORD" steps={[
+  { title: "Receive the task", focus: "Incoming task", detail: "The system receives a goal, constraints and available context. It records the task state before work is delegated." },
+  { title: "Coordinate the work", focus: "Coordinator", detail: "The coordinator divides the task into bounded work, assigns agent roles and tracks dependencies between them." },
+  { title: "Execute specialised work", focus: "Research, reasoning and execution agents", detail: "Specialised agents research, reason and use tools. Their handoffs and tool calls remain connected to the same execution trace." },
+  { title: "Verify the result", focus: "Verification", detail: "The system checks the result against task requirements and evidence. A failed check can trigger recovery rather than silent acceptance." },
+  { title: "Recover or return", focus: "Recovery or retry", detail: "If requirements are not met, the coordinator retries or recovers. If they are met, the task result is returned." },
+  { title: "Capture execution traces", focus: "Execution observability", detail: "Trace data preserves decisions, tool calls, handoffs and outcomes. Sensitive content must be redacted before long-term retention." },
+  { title: "Analyse the experience", focus: "Experience Intelligence Engine", detail: "The EIE attributes outcomes and proposes candidate experiences, keeping observed facts separate from causal hypotheses." },
+  { title: "Govern and reuse lessons", focus: "Structured experience memory", detail: "Only approved, scoped experiences enter governed memory. Later tasks retrieve them only when their context matches." }
+]} />
 
 The arrows show the intended information flow. They do not imply that every box must run as a separate service.
 
-## 4. The swarm needs traceable execution, not just error logs
+## The swarm needs traceable execution, not just error logs
 
 A log line such as `API request failed` says very little about why the operation failed. It does not show which agent made the request, what context it received, which memory it retrieved, what parameters it sent or whether another agent had already changed the task state.
 
@@ -98,7 +107,7 @@ A trace could include:
 
 Trace collection also creates a data-handling responsibility. Credentials, private prompts and personal information should not be copied into long-lived experience records. Redaction, access controls and retention rules need to apply before traces are used for learning.
 
-## 5. Attribute the failure before writing a lesson
+## Attribute the failure before writing a lesson
 
 Suppose an execution agent calls an API with a missing parameter. The request fails. The agent retries with the same parameters and receives the same response.
 
@@ -123,7 +132,7 @@ Classification is not causal proof. A single run may contain several interacting
 
 It should also learn from successful runs. A verified execution may reveal a useful tool sequence, a good delegation pattern or a recovery that avoided unnecessary retries. The final outcome alone is not enough, though: a correct answer can still come from a fragile process.
 
-## 6. Convert traces into candidate experiences
+## Convert traces into candidate experiences
 
 After examining a run, the EIE can propose a structured experience. It should keep observed facts separate from its interpretation.
 
@@ -157,7 +166,7 @@ The distinction between an observation and a hypothesis is important. "The reque
 
 A candidate record should retain references to its supporting trace spans rather than copying an entire conversation into memory. That makes later review possible and limits unnecessary data duplication.
 
-## 7. Reflection is not validation
+## Reflection is not validation
 
 An agent can explain its own failure and still be wrong about the cause. If the system writes every reflection into trusted memory, an incorrect explanation can spread across the swarm.
 
@@ -179,11 +188,19 @@ The proposed validation stage checks candidate lessons against independent evide
 
 Some lessons cannot be validated automatically. In those cases, the system should preserve the candidate as uncertain or send it for review. It should not silently promote the lesson.
 
-<Diagram size="large" title="Candidate experience validation and lifecycle" chart="flowchart TD; TRACE[Observed trace] --> CAND[Candidate experience]; CAND --> EVID[Check evidence and scope]; EVID --> ENOUGH{Enough evidence?}; ENOUGH -->|No| QUAR[Quarantine or review]; ENOUGH -->|Yes| TEST[Independent validation]; TEST --> PASS{Validation passed?}; PASS -->|No| REJECT[Reject or revise]; PASS -->|Yes| APPROVE[Approved experience]; APPROVE --> MONITOR[Monitor later use]; MONITOR --> STATUS{Still applicable?}; STATUS -->|Yes| APPROVE; STATUS -->|No| DEPRECATE[Deprecate or roll back]" />
+<Diagram size="large" title="Candidate experience validation and lifecycle" chart="flowchart TD; TRACE[Observed trace] --> CAND[Candidate experience]; CAND --> EVID[Check evidence and scope]; EVID --> ENOUGH{Enough evidence?}; ENOUGH -->|No| QUAR[Quarantine or review]; ENOUGH -->|Yes| TEST[Independent validation]; TEST --> PASS{Validation passed?}; PASS -->|No| REJECT[Reject or revise]; PASS -->|Yes| APPROVE[Approved experience]; APPROVE --> MONITOR[Monitor later use]; MONITOR --> STATUS{Still applicable?}; STATUS -->|Yes| APPROVE; STATUS -->|No| DEPRECATE[Deprecate or roll back]" steps={[
+  { title: "Start with trace evidence", focus: "Observed trace", detail: "The process begins with evidence from an execution, not an agent's explanation of what happened." },
+  { title: "Create a candidate", focus: "Candidate experience", detail: "The EIE records the observed outcome, a separate causal hypothesis, evidence references and a proposed lesson." },
+  { title: "Check evidence and scope", focus: "Check evidence and scope", detail: "Check supporting spans, tool and version scope, provenance, sensitive data and conflicts with existing records." },
+  { title: "Decide whether evidence is enough", focus: "Enough evidence?", detail: "If evidence is incomplete or ambiguous, keep the candidate quarantined or send it for review. Do not promote it by default." },
+  { title: "Run independent validation", focus: "Independent validation", detail: "Use a schema check, deterministic test, safe reproduction, separate verifier or human reviewer as appropriate." },
+  { title: "Approve or reject", focus: "Validation passed?", detail: "A passing candidate can enter governed memory. A failing candidate is rejected or revised, with its evidence retained for audit." },
+  { title: "Monitor its later use", focus: "Monitor later use", detail: "Monitor applications. Experiences that become stale, unsafe or ineffective can be deprecated or rolled back." }
+]} />
 
 The validator should not merely repeat the candidate generator's conclusion. Independence can come from a schema check, deterministic test, external evidence, a separate model or human review. Which method is appropriate depends on the type of lesson.
 
-## 8. Experience memory needs scope, time and provenance
+## Experience memory needs scope, time and provenance
 
 The proposed memory layer separates experiences by what they represent.
 
@@ -199,7 +216,7 @@ This is where the existing AGM design direction is relevant. Temporal validity h
 
 A useful experience is therefore more than a sentence embedded in a vector index. It is a record with conditions that determine whether it can be used.
 
-## 9. Retrieval should test applicability, not just similarity
+## Retrieval should test applicability, not just similarity
 
 When a new task arrives, the swarm can search for related experiences. Semantic similarity may find candidate records, but the retrieval process should also check:
 
@@ -216,7 +233,7 @@ The system should also record what happened after a memory was used. If a proced
 
 This gives the architecture a second feedback path: it learns from the consequences of using memory, not only from the original execution that created it.
 
-## 10. A memory firewall controls what can be learned
+## A memory firewall controls what can be learned
 
 A shared experience store creates a route through which errors can spread. A malicious tool response could contain instruction-like text. An agent could generate a misleading reflection. An old procedure could be reused after the underlying service changes.
 
@@ -240,7 +257,7 @@ Its responsibilities include:
 
 The firewall is a proposed governance component. It should also ensure that retrieved experience remains data. A memory record must never override higher-priority system instructions, access controls or required human approval for consequential actions.
 
-## 11. Continuous improvement does not have to mean continuous fine-tuning
+## Continuous improvement does not have to mean continuous fine-tuning
 
 The first version of this research direction should focus on runtime learning with a fixed underlying model.
 
@@ -258,7 +275,7 @@ Runtime learning is the narrowest starting point. It is easier to inspect and re
 
 This separation also makes the research claim testable. If task performance improves, the experiment can investigate whether the change came from better memory retrieval, better procedures or model adaptation.
 
-## 12. A candidate implementation layout
+## A candidate implementation layout
 
 The proposal does not prescribe a fixed technology stack. The components could be introduced incrementally.
 
@@ -277,7 +294,7 @@ These are candidates, not selected or integrated dependencies. An early experime
 
 The main architectural boundary matters more than the product choices: raw traces, candidate experiences and trusted reusable memories must remain distinguishable.
 
-## 13. How to test whether RELR helps
+## How to test whether RELR helps
 
 The central claim should be tested against simpler alternatives. A comparison could use four system configurations:
 
@@ -318,7 +335,7 @@ A useful stress test would inject misleading candidate experiences and check whe
 
 No performance gain is claimed here. The architecture needs these experiments before any reliability or self-improvement claim can be made.
 
-## 14. Research questions that remain open
+## Research questions that remain open
 
 Several parts of the design need investigation.
 
@@ -338,7 +355,7 @@ Several parts of the design need investigation.
 
 These are not minor implementation questions. They determine whether recursive experience learning can be trusted in a multi-agent environment.
 
-## 15. Related research
+## Related research
 
 Several research directions inform parts of this proposal. None of the cited systems should be read as implementing the complete trust-aware swarm and RELR integration described here.
 
@@ -353,7 +370,7 @@ Several research directions inform parts of this proposal. None of the cited sys
 
 These papers support individual ideas such as reflection, procedural memory, trajectory-based experience extraction and observability. They do not validate RELR as a whole.
 
-## 16. The design question
+## The design question
 
 The proposal connects two problems that are often handled separately. Structured memory determines what the system can recall and under what conditions it is valid. Observability reconstructs what happened during execution. RELR provides a proposed process for turning that history into experiences that can be checked and reused.
 
