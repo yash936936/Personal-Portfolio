@@ -15,11 +15,11 @@ function getArticleText(root: HTMLElement, title: string) {
   ).forEach((element) => element.remove());
 
   const body = (clone.innerText || clone.textContent || "")
-    .replace(/[\\t ]+/g, " ")
-    .replace(/\\n{3,}/g, "\\n\\n")
+    .replace(/[\t ]+/g, " ")
+    .replace(/\n{3,}/g, "\n\n")
     .trim();
 
-  return [title.trim(), body].filter(Boolean).join(".\\n\\n");
+  return [title.trim(), body].filter(Boolean).join(".\n\n");
 }
 
 function splitForSpeech(text: string, maxLength = 280) {
