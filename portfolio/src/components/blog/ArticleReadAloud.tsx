@@ -14,27 +14,38 @@ function getArticleText(root: HTMLElement, title: string) {
     "button, nav, aside, pre, code, figure, svg, img, video, audio, iframe, table, [aria-hidden='true'], .article-diagram, .diagram-explorer, .katex, .footnotes"
   ).forEach((element) => element.remove());
 
-  const body = (clone.innerText || clone.textContent || "")
-    .replace(/[\t ]+/g, " ")
-    .replace(/\n{3,}/g, "\n\n")
-    .trim();
+  const blocks = Array.from(
+    clone.querySelectorAll<HTMLElement>("h1, h2, h3, h4, h5, h6, p, li, blockquote")
+  ).filter((element) => !element.parentElement?.closest("p, li, blockquote"));
 
-  return [title.trim(), body].filter(Boolean).join(".\n\n");
+  const body = blocks
+    .map((element) => (element.innerText || element.textContent || "")
+      .replace(/[\t ]+/g, " ")
+      .replace(/\s+/g, " ")
+      .trim())
+    .filter(Boolean)
+    .join(". ");
+
+  return [title.trim(), body].filter(Boolean).join(". ");
 }
 
-function splitForSpeech(text: string, maxLength = 280) {
+function splitForSpeech(text: string, maxLength = 1100) {
   const chunks: string[] = [];
   let remaining = text.trim();
 
   while (remaining.length > maxLength) {
-    const boundary = Math.max(
+    const sentenceBoundary = Math.max(
       remaining.lastIndexOf(". ", maxLength),
       remaining.lastIndexOf("? ", maxLength),
       remaining.lastIndexOf("! ", maxLength),
-      remaining.lastIndexOf("; ", maxLength),
-      remaining.lastIndexOf(" ", maxLength),
     );
-    const splitAt = boundary > maxLength * 0.5 ? boundary + 1 : maxLength;
+    const wordBoundary = remaining.lastIndexOf(" ", maxLength);
+    const splitAt = sentenceBoundary > maxLength * 0.55
+      ? sentenceBoundary + 1
+      : wordBoundary > maxLength * 0.55
+        ? wordBoundary
+        : maxLength;
+
     chunks.push(remaining.slice(0, splitAt).trim());
     remaining = remaining.slice(splitAt).trim();
   }
@@ -49,14 +60,23 @@ export default function ArticleReadAloud({ contentRef, title }: ArticleReadAloud
   const chunksRef = useRef<string[]>([]);
   const indexRef = useRef(0);
   const runId = useRef(0);
+  const nextChunkTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const supported =
     typeof window !== "undefined" &&
     "speechSynthesis" in window &&
     typeof SpeechSynthesisUtterance !== "undefined";
 
+  const clearNextChunkTimer = () => {
+    if (nextChunkTimer.current !== null) {
+      clearTimeout(nextChunkTimer.current);
+      nextChunkTimer.current = null;
+    }
+  };
+
   const stop = () => {
     runId.current += 1;
+    clearNextChunkTimer();
     window.speechSynthesis?.cancel();
     chunksRef.current = [];
     indexRef.current = 0;
@@ -66,8 +86,8 @@ export default function ArticleReadAloud({ contentRef, title }: ArticleReadAloud
 
   const speakNext = (currentRun: number) => {
     if (runId.current !== currentRun) return;
-    const chunk = chunksRef.current[indexRef.current];
 
+    const chunk = chunksRef.current[indexRef.current];
     if (!chunk) {
       setStatus("idle");
       setMessage("Finished reading.");
@@ -76,18 +96,24 @@ export default function ArticleReadAloud({ contentRef, title }: ArticleReadAloud
 
     const utterance = new SpeechSynthesisUtterance(chunk);
     utterance.lang = document.documentElement.lang || "en-US";
-    utterance.rate = 0.88;
+    utterance.rate = 0.9;
     utterance.pitch = 1;
-    utterance.volume = 0.68;
+    utterance.volume = 1;
+
     utterance.onend = () => {
       if (runId.current !== currentRun) return;
       indexRef.current += 1;
-      speakNext(currentRun);
+      // A short gap prevents mobile speech engines from dropping queued chunks.
+      nextChunkTimer.current = setTimeout(() => {
+        nextChunkTimer.current = null;
+        speakNext(currentRun);
+      }, 120);
     };
+
     utterance.onerror = (event) => {
       if (runId.current !== currentRun || event.error === "canceled" || event.error === "interrupted") return;
       setStatus("error");
-      setMessage("Audio playback stopped. Please try again.");
+      setMessage("Audio playback stopped. Tap Listen to try again.");
     };
 
     window.speechSynthesis.speak(utterance);
@@ -114,18 +140,23 @@ export default function ArticleReadAloud({ contentRef, title }: ArticleReadAloud
       return;
     }
 
+    runId.current += 1;
+    const currentRun = runId.current;
+    clearNextChunkTimer();
     window.speechSynthesis.cancel();
-    window.speechSynthesis.resume();
-    const currentRun = ++runId.current;
     chunksRef.current = chunks;
     indexRef.current = 0;
     setMessage("");
     setStatus("speaking");
+
+    // Resume a paused Android/Chrome speech engine before starting a fresh queue.
+    window.speechSynthesis.resume();
     speakNext(currentRun);
   };
 
   useEffect(() => () => {
     runId.current += 1;
+    clearNextChunkTimer();
     window.speechSynthesis?.cancel();
   }, []);
 
@@ -138,6 +169,7 @@ export default function ArticleReadAloud({ contentRef, title }: ArticleReadAloud
         </button>
       ) : status === "speaking" ? (
         <button type="button" onClick={() => {
+          clearNextChunkTimer();
           window.speechSynthesis.pause();
           setStatus("paused");
         }} className="article-read-aloud__main">
