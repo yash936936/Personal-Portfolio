@@ -98,7 +98,7 @@
     "category": "Agentic systems",
     "excerpt": "A proposed architecture for turning multi-agent execution traces into validated, scoped experiences, while keeping unverified reflections out of trusted memory.",
     "readingTime": "15 min read",
-    "published": false,
+    "published": true,
     "featured": false,
     "tags": [
       "agentic AI",
