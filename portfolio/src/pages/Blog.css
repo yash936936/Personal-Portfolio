@@ -221,3 +221,22 @@
   .blog-article__content h2::before { margin-bottom: 7px; font-size: 10px; }
   .blog-article__content .katex-display { margin-inline: -2px; padding: 10px 0; }
 }
+
+
+/* Compact conceptual-status note and visible publication dates */
+.blog-article__content > blockquote:first-of-type {
+  margin-top: 16px;
+  padding: 3px 14px;
+  font-size: 12px;
+  line-height: 1.6;
+}
+.blog-article__content > blockquote:first-of-type p {
+  margin: 5px 0;
+}
+.blog-card__date {
+  color: var(--color-body);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: .02em;
+  text-transform: none;
+}
