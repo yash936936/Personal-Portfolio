@@ -33,10 +33,11 @@ export const articles: ArticleRecord[] = allArticleMetadata
     if (!loadModule) throw new Error("Missing MDX content for article: " + article.slug);
     return { ...article, Content: lazy(loadModule) };
   })
-  .sort((a, b) =>
-    Number(Boolean(b.featured)) - Number(Boolean(a.featured)) ||
-    a.title.localeCompare(b.title),
-  );
+  .sort((a, b) => {
+    const dateA = a.publishedAt ? new Date(a.publishedAt).getTime() : 0;
+    const dateB = b.publishedAt ? new Date(b.publishedAt).getTime() : 0;
+    return dateB - dateA;
+  });
 
 export const getArticle = (slug: string) =>
   articles.find((article) => article.slug === slug);
