@@ -1,5 +1,5 @@
 .nav-overlay {
-  z-index: 1050;
+  z-index: 900;
 }
 
 .nav__pill[aria-current="page"],
@@ -74,21 +74,5 @@
   .nav-overlay__contact-email {
     font-size: 18px;
     overflow-wrap: anywhere;
-  }
-}
-
-
-/* Keep the mobile menu above the fixed header and preserve a usable scroll area. */
-@media (max-width: 1040px) {
-  .nav-overlay {
-    z-index: 1050;
-    align-items: flex-start;
-    padding-top: var(--nav-height);
-    box-sizing: border-box;
-  }
-  .nav-overlay__inner {
-    max-height: calc(100dvh - var(--nav-height));
-    overflow-y: auto;
-    overscroll-behavior: contain;
   }
 }
