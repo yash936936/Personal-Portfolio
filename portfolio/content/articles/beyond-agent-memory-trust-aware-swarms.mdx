@@ -369,15 +369,3 @@ Several research directions inform parts of this proposal. None of the cited sys
 - [OpenTelemetry context propagation](https://opentelemetry.io/docs/concepts/context-propagation/) documents a standard mechanism for carrying trace context across distributed operations.
 
 These papers support individual ideas such as reflection, procedural memory, trajectory-based experience extraction and observability. They do not validate RELR as a whole.
-
-## The design question
-
-The proposal connects two problems that are often handled separately. Structured memory determines what the system can recall and under what conditions it is valid. Observability reconstructs what happened during execution. RELR provides a proposed process for turning that history into experiences that can be checked and reused.
-
-The difficult part is deciding what deserves to become memory.
-
-A failed run can produce several plausible explanations. A successful run can contain fragile decisions. A lesson can be accurate for one tool version and wrong for the next. The system therefore needs to preserve evidence, scope every experience and monitor what happens when agents reuse it.
-
-The first research test should be narrow: choose a repeatable class of agent failure, capture the full execution trace, generate candidate recovery lessons, validate them against an independent source, and measure whether later tasks avoid the same failure without increasing unsafe memory acceptance.
-
-That experiment would tell us more than adding another reflection prompt or storing more text in a vector database.
