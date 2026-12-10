@@ -9,6 +9,14 @@ import "katex/dist/katex.min.css";
 import "highlight.js/styles/github-dark.css";
 import "./Blog.css";
 
+function formatPublishedDate(value?: string) {
+  if (!value) return null;
+  const date = new Date(value);
+  return Number.isNaN(date.getTime()) ? null : new Intl.DateTimeFormat("en", {
+    day: "numeric", month: "short", year: "numeric", timeZone: "UTC",
+  }).format(date);
+}
+
 export default function Blog() {
   const { slug } = useParams();
   const [activeCategory, setActiveCategory] = useState("All");
@@ -35,7 +43,7 @@ export default function Blog() {
         {visibleArticles.map((item, index) => <Reveal key={item.slug} delay={index * 60}>
           <article className="blog-row">
             <div className="blog-row__content">
-              <div className="blog-card__meta"><span>{item.category}</span><span>{item.readingTime}</span></div>
+              <div className="blog-card__meta"><span>{item.category}</span><span>{formatPublishedDate(item.publishedAt) ? `Published ${formatPublishedDate(item.publishedAt)}` : item.readingTime}</span><span>{item.readingTime}</span></div>
               <h2><Link to={`/blog/${item.slug}`}>{item.title}</Link></h2>
               <p>{item.excerpt}</p>
               <div className="blog-card__tags">{item.tags.map((tag) => <span key={tag}>{tag}</span>)}</div>
