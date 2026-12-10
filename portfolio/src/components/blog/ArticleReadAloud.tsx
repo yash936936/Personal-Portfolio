@@ -88,9 +88,9 @@ export default function ArticleReadAloud({ contentRef }: ArticleReadAloudProps) 
 
     const utterance = new SpeechSynthesisUtterance(chunk);
     utterance.lang = document.documentElement.lang || navigator.language || "en-US";
-    utterance.rate = 0.94;
-    utterance.pitch = 0.96;
-    utterance.volume = 0.88;
+    utterance.rate = 0.9;
+    utterance.pitch = 1;
+    utterance.volume = 0.72;
     utterance.onend = () => {
       if (runId.current !== currentRun) return;
       indexRef.current += 1;
@@ -148,7 +148,7 @@ export default function ArticleReadAloud({ contentRef }: ArticleReadAloudProps) 
       {status === "idle" || status === "error" ? (
         <button type="button" onClick={start} disabled={!supported} className="article-read-aloud__main">
           <Volume2 size={16} aria-hidden="true" />
-          <span>Read aloud</span>
+          <span>Listen</span>
         </button>
       ) : status === "speaking" ? (
         <button type="button" onClick={() => {

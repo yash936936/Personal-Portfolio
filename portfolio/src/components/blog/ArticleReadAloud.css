@@ -1,51 +1,26 @@
 .article-read-aloud {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  margin: 14px 0 4px;
+  display: inline-flex; align-items: center; flex-wrap: wrap; gap: 7px; margin: 12px 0 22px;
 }
-
 .article-read-aloud button {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  min-height: 38px;
-  border: 1px solid var(--color-hairline, #e6dfd8);
-  border-radius: 999px;
-  background: transparent;
-  color: var(--color-body-strong, #252523);
-  font: 500 13px/1 var(--font-body, sans-serif);
-  transition: background 160ms ease, border-color 160ms ease, color 160ms ease;
+  display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+  min-height: 32px; border: 1px solid var(--color-hairline, #e6dfd8);
+  border-radius: 999px; background: transparent; color: var(--color-muted, #77716a);
+  font: 500 11px/1 var(--font-body, sans-serif);
+  transition: border-color 160ms ease, background-color 160ms ease, color 160ms ease;
 }
-
-.article-read-aloud__main {
-  padding: 0 14px;
-}
-
-.article-read-aloud__stop {
-  width: 38px;
-  padding: 0;
-}
-
+.article-read-aloud__main { padding: 0 11px; }
+.article-read-aloud__stop { width: 32px; padding: 0; }
 .article-read-aloud button:hover {
-  border-color: var(--color-primary, #cc785c);
-  background: var(--color-surface-soft, #f5f0e8);
+  border-color: var(--color-hairline, #e6dfd8);
+  background: var(--color-surface-soft, #f5f0e8); color: var(--color-body-strong, #252523);
 }
-
-.article-read-aloud button:focus-visible {
-  outline: 2px solid var(--color-primary, #cc785c);
-  outline-offset: 3px;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .article-read-aloud button {
-    transition: none;
-  }
-}
-
+.article-read-aloud button:focus-visible { outline: 2px solid var(--color-primary, #cc785c); outline-offset: 3px; }
 .article-read-aloud__status {
-  align-self: center;
-  color: var(--color-body-muted, #77716a);
-  font: 400 12px/1.4 var(--font-body, sans-serif);
+  align-self: center; color: var(--color-muted, #77716a);
+  font: 400 11px/1.4 var(--font-body, sans-serif);
 }
+@media (max-width: 640px) {
+  .article-read-aloud { margin: 10px 0 18px; }
+  .article-read-aloud button { min-height: 30px; }
+}
+@media (prefers-reduced-motion: reduce) { .article-read-aloud button { transition: none; } }
