@@ -79,7 +79,7 @@ export default function ArticleLayout({ article }: ArticleLayoutProps) {
       </nav>
       <div className="blog-article__meta"><span className="blog-article__reading-time">{article.readingTime}</span>{article.tags.map((tag) => <span className="blog-article__tag" key={tag}>{tag}</span>)}</div>
       <ArticleHistory article={article} />
-      <ArticleReadAloud contentRef={contentRef} />
+      <ArticleReadAloud contentRef={contentRef} title={article.title} />
       {sections.length > 2 && <nav className="blog-article__toc" aria-label="On this page">
         <span>On this page</span>
         <ol>
