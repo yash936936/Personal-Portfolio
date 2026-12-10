@@ -5,49 +5,36 @@ type PlaybackStatus = "idle" | "speaking" | "paused" | "error";
 
 interface ArticleReadAloudProps {
   contentRef: RefObject<HTMLDivElement | null>;
+  title: string;
 }
 
-function getArticleText(root: HTMLElement) {
+function getArticleText(root: HTMLElement, title: string) {
   const clone = root.cloneNode(true) as HTMLElement;
-
-  const exampleHeadings = Array.from(
-    clone.querySelectorAll<HTMLElement>("h1, h2, h3, h4, h5, h6")
-  ).filter((heading) =>
-    /\\b(examples?|worked examples?|code examples?)\\b/i.test(heading.textContent ?? "")
-  );
-
-  exampleHeadings.forEach((heading) => {
-    const level = Number(heading.tagName.slice(1));
-    let sibling = heading.nextElementSibling;
-    while (sibling) {
-      const next = sibling.nextElementSibling;
-      const isBoundaryHeading =
-        /^H[1-6]$/.test(sibling.tagName) && Number(sibling.tagName.slice(1)) <= level;
-      if (isBoundaryHeading) break;
-      sibling.remove();
-      sibling = next;
-    }
-    heading.remove();
-  });
-
   clone.querySelectorAll(
-    "h1, h2, h3, h4, h5, h6, a, button, nav, aside, pre, code, figure, svg, img, video, audio, iframe, table, [aria-hidden='true'], .article-diagram, .diagram-explorer, .katex, .footnotes"
+    "button, nav, aside, pre, code, figure, svg, img, video, audio, iframe, table, [aria-hidden='true'], .article-diagram, .diagram-explorer, .katex, .footnotes"
   ).forEach((element) => element.remove());
 
-  return Array.from(clone.querySelectorAll<HTMLElement>("p, li, blockquote"))
-    .filter((element) => !element.parentElement?.closest("p, li, blockquote"))
-    .map((element) => (element.innerText || element.textContent || "").replace(/\\s+/g, " ").trim())
-    .filter(Boolean)
-    .join("\\n\\n");
+  const body = (clone.innerText || clone.textContent || "")
+    .replace(/[\t ]+/g, " ")
+    .replace(/\n{3,}/g, "\n\n")
+    .trim();
+
+  return [title.trim(), body].filter(Boolean).join(".\n\n");
 }
 
-function splitForSpeech(text: string, maxLength = 900) {
+function splitForSpeech(text: string, maxLength = 280) {
   const chunks: string[] = [];
   let remaining = text.trim();
 
   while (remaining.length > maxLength) {
-    let splitAt = remaining.lastIndexOf(" ", maxLength);
-    if (splitAt < maxLength * 0.55) splitAt = maxLength;
+    const boundary = Math.max(
+      remaining.lastIndexOf(". ", maxLength),
+      remaining.lastIndexOf("? ", maxLength),
+      remaining.lastIndexOf("! ", maxLength),
+      remaining.lastIndexOf("; ", maxLength),
+      remaining.lastIndexOf(" ", maxLength),
+    );
+    const splitAt = boundary > maxLength * 0.5 ? boundary + 1 : maxLength;
     chunks.push(remaining.slice(0, splitAt).trim());
     remaining = remaining.slice(splitAt).trim();
   }
@@ -56,7 +43,7 @@ function splitForSpeech(text: string, maxLength = 900) {
   return chunks;
 }
 
-export default function ArticleReadAloud({ contentRef }: ArticleReadAloudProps) {
+export default function ArticleReadAloud({ contentRef, title }: ArticleReadAloudProps) {
   const [status, setStatus] = useState<PlaybackStatus>("idle");
   const [message, setMessage] = useState("");
   const chunksRef = useRef<string[]>([]);
@@ -66,7 +53,7 @@ export default function ArticleReadAloud({ contentRef }: ArticleReadAloudProps) 
   const supported =
     typeof window !== "undefined" &&
     "speechSynthesis" in window &&
-    typeof window.SpeechSynthesisUtterance !== "undefined";
+    typeof SpeechSynthesisUtterance !== "undefined";
 
   const stop = () => {
     runId.current += 1;
@@ -80,6 +67,7 @@ export default function ArticleReadAloud({ contentRef }: ArticleReadAloudProps) 
   const speakNext = (currentRun: number) => {
     if (runId.current !== currentRun) return;
     const chunk = chunksRef.current[indexRef.current];
+
     if (!chunk) {
       setStatus("idle");
       setMessage("Finished reading.");
@@ -87,10 +75,10 @@ export default function ArticleReadAloud({ contentRef }: ArticleReadAloudProps) 
     }
 
     const utterance = new SpeechSynthesisUtterance(chunk);
-    utterance.lang = document.documentElement.lang || navigator.language || "en-US";
-    utterance.rate = 0.9;
+    utterance.lang = document.documentElement.lang || "en-US";
+    utterance.rate = 0.88;
     utterance.pitch = 1;
-    utterance.volume = 0.72;
+    utterance.volume = 0.68;
     utterance.onend = () => {
       if (runId.current !== currentRun) return;
       indexRef.current += 1;
@@ -99,7 +87,7 @@ export default function ArticleReadAloud({ contentRef }: ArticleReadAloudProps) 
     utterance.onerror = (event) => {
       if (runId.current !== currentRun || event.error === "canceled" || event.error === "interrupted") return;
       setStatus("error");
-      setMessage("Audio playback failed. Check your browser's audio settings and try again.");
+      setMessage("Audio playback stopped. Please try again.");
     };
 
     window.speechSynthesis.speak(utterance);
@@ -115,12 +103,11 @@ export default function ArticleReadAloud({ contentRef }: ArticleReadAloudProps) 
     const root = contentRef.current;
     if (!root) {
       setStatus("error");
-      setMessage("The article content is not ready yet. Try again in a moment.");
+      setMessage("The article is still loading. Try again in a moment.");
       return;
     }
 
-    const text = getArticleText(root);
-    const chunks = splitForSpeech(text);
+    const chunks = splitForSpeech(getArticleText(root, title));
     if (!chunks.length) {
       setStatus("error");
       setMessage("No readable article text was found.");
@@ -128,13 +115,12 @@ export default function ArticleReadAloud({ contentRef }: ArticleReadAloudProps) 
     }
 
     window.speechSynthesis.cancel();
+    window.speechSynthesis.resume();
     const currentRun = ++runId.current;
     chunksRef.current = chunks;
     indexRef.current = 0;
     setMessage("");
     setStatus("speaking");
-
-    // Start from the click handler so browsers treat playback as user initiated.
     speakNext(currentRun);
   };
 
