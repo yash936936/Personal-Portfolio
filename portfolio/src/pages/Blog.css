@@ -221,3 +221,22 @@
   .blog-article__content h2::before { margin-bottom: 7px; font-size: 10px; }
   .blog-article__content .katex-display { margin-inline: -2px; padding: 10px 0; }
 }
+
+
+/* Compact research-status note */
+.blog-article__content .article-status-note {
+  margin: 18px 0 26px;
+  padding: 12px 16px;
+  border-left: 2px solid var(--color-primary-active);
+  background: var(--color-surface-soft);
+  color: var(--color-muted);
+  font-size: 12px;
+  line-height: 1.6;
+}
+.blog-article__content .article-status-note p { margin: 3px 0; }
+.blog-article__content .article-status-note strong {
+  color: var(--color-body);
+  font-weight: 600;
+}
+.blog-row .blog-card__meta { align-items: center; }
+.blog-row .blog-card__meta span { font-variant-numeric: tabular-nums; }
