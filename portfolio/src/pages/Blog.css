@@ -267,3 +267,38 @@
 .blog-article__toc li::marker {
   content: none;
 }
+
+
+/* Keep archive metadata readable and separated at every viewport */
+.blog-row .blog-card__meta {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  column-gap: 24px;
+  row-gap: 8px;
+  width: 100%;
+  margin-bottom: 16px;
+  line-height: 1.5;
+}
+.blog-row .blog-card__meta > * {
+  min-width: 0;
+  white-space: nowrap;
+}
+.blog-row .blog-card__meta > :nth-child(2) {
+  justify-self: end;
+  text-align: right;
+}
+.blog-row .blog-card__meta .blog-card__date {
+  justify-self: end;
+  text-align: right;
+}
+@media (max-width: 640px) {
+  .blog-row .blog-card__meta {
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: 14px;
+  }
+  .blog-row .blog-card__meta .blog-card__date {
+    grid-column: 1 / -1;
+    justify-self: start;
+  }
+}
