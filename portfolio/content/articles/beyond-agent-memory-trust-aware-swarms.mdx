@@ -25,11 +25,11 @@ This article presents a proposed design, not a completed integration or an evalu
 
 ## Memory retrieval is only one part of the problem
 
-Semantic search is useful for finding passages that discuss a similar subject. It does not establish whether a retrieved fact is current, whether a newer record supersedes it, or whether the source should be trusted.
+Semantic search uses [embeddings and vector similarity](https://www.geeksforgeeks.org/data-science/what-is-a-vector-database/) to find passages that discuss a similar subject. It does not establish whether a retrieved fact is current, whether a newer record supersedes it, or whether the source should be trusted. [Hybrid retrieval](https://qdrant.tech/documentation/search/text-search/hybrid-search/) can combine semantic matches with exact keyword matches, but it still needs separate validity and trust checks.
 
 That distinction matters in an agent swarm because one retrieved memory can influence several later decisions. If a research agent retrieves an outdated dependency, a planning agent may build its workflow around it. An execution agent may then act on the plan. By the time verification catches the problem, several agents may have repeated the original assumption.
 
-The memory problem is familiar: similarity finds candidates, while validity, provenance, relationships and evidence determine whether those candidates can support a decision.
+The memory problem is familiar: similarity finds candidates, while validity, provenance, relationships and evidence determine whether those candidates can support a decision. [Knowledge graphs](https://www.geeksforgeeks.org/artificial-intelligence/knowledge-graphs-using-langchain/) provide one way to represent entities and their relationships, while the [W3C PROV data model](https://www.w3.org/TR/prov-dm/) provides a standard vocabulary for describing where data came from and how it was produced.
 
 The swarm adds a second problem. When an execution fails, the system needs to know whether the cause was a bad memory, missing context, a planning decision, a tool failure, a faulty handoff or a verification gap. A final error message rarely contains enough information to tell these apart.
 
@@ -45,7 +45,7 @@ These layers inform one another, but they should not be collapsed into one compo
 
 ## Start with the memory model
 
-The existing AGM direction provides a useful foundation for the memory side of this proposal. AGM is designed around structured records, relationships, temporal information, provenance, trust metadata and explicit handling of contested information. Its retrieval approach combines keyword and vector candidates with bounded graph expansion, scope checks and an evidence decision.
+The existing AGM direction provides a useful foundation for the memory side of this proposal. AGM is designed around structured records, relationships, temporal information, provenance, trust metadata and explicit handling of contested information. The [W3C PROV overview](https://www.w3.org/TR/prov-overview/) explains how provenance can support assessments of data quality, reliability and trustworthiness. Its retrieval approach combines keyword and vector candidates with bounded graph expansion, scope checks and an evidence decision.
 
 That design matters to RELR because an experience should not be stored as an unqualified paragraph and then treated as a fact.
 
@@ -67,7 +67,7 @@ Keeping those jobs separate makes the design easier to reason about. The learnin
 
 ### Operational cycle
 
-A coordinator receives the task, breaks it into work, assigns roles, collects results and manages verification. Specialised agents may handle research, reasoning, tool execution and recovery. The exact number of agents is a deployment choice; the roles do not require separate foundation models.
+A coordinator receives the task, breaks it into work, assigns roles, collects results and manages verification. Specialised agents may handle research, reasoning, tool execution and recovery. The exact number of agents is a deployment choice; the roles do not require separate foundation models. This kind of stateful coordination can be modelled with graph-based workflows such as [LangGraph's multi-agent patterns](https://langchain-ai.github.io/langgraph/concepts/multi_agent/).
 
 ### Learning cycle
 
@@ -103,7 +103,7 @@ A trace could include:
 - Verification evidence and final task outcome.
 - Timing and resource measurements where relevant.
 
-[OpenTelemetry context propagation](https://opentelemetry.io/docs/concepts/context-propagation/) is a possible foundation for connecting work across distributed processes. It provides mechanisms for carrying trace context between services. Agent-specific fields, memory references and workflow events would need to be added by the proposed system.
+[OpenTelemetry context propagation](https://opentelemetry.io/docs/concepts/context-propagation/) is a possible foundation for connecting work across distributed processes. It provides mechanisms for carrying trace context between services. Its [trace model](https://opentelemetry.io/docs/specs/otel/trace/data-model/) describes how spans record individual operations and their parent-child or causal relationships. Agent-specific fields, memory references and workflow events would need to be added by the proposed system.
 
 Trace collection also creates a data-handling responsibility. Credentials, private prompts and personal information should not be copied into long-lived experience records. Redaction, access controls and retention rules need to apply before traces are used for learning.
 
@@ -113,7 +113,7 @@ Suppose an execution agent calls an API with a missing parameter. The request fa
 
 A quick reflection might say, "The API was unavailable." That explanation is possible, but the trace may show that the service was healthy and the request was malformed.
 
-The Experience Intelligence Engine (EIE) is the proposed analysis component that examines this evidence. It should compare the failure with the preceding context, tool contract, retrieved memory and related events.
+The Experience Intelligence Engine (EIE) is the proposed analysis component that examines this evidence. It should compare the failure with the preceding context, tool contract, retrieved memory and related events. Recent work such as [AMA-Bench](https://arxiv.org/abs/2602.22769) highlights why agent memory evaluation should inspect the memory state and interaction history, rather than relying only on the final answer.
 
 A useful first step is to classify the observed problem:
 
@@ -164,7 +164,7 @@ This is a proposed data shape, not an existing AGM or RELR record format.
 
 The distinction between an observation and a hypothesis is important. "The request omitted parameter X" may be directly visible in the trace. "The agent omitted X because it retrieved stale documentation" is a causal explanation that needs more evidence.
 
-A candidate record should retain references to its supporting trace spans rather than copying an entire conversation into memory. That makes later review possible and limits unnecessary data duplication.
+A candidate record should retain references to its supporting trace spans rather than copying an entire conversation into memory. OpenTelemetry [span links and trace relationships](https://opentelemetry.io/docs/concepts/signals/traces/) offer a useful model for connecting related operations without flattening them into one text record. That makes later review possible and limits unnecessary data duplication.
 
 ## Reflection is not validation
 
@@ -235,7 +235,7 @@ This gives the architecture a second feedback path: it learns from the consequen
 
 ## A memory firewall controls what can be learned
 
-A shared experience store creates a route through which errors can spread. A malicious tool response could contain instruction-like text. An agent could generate a misleading reflection. An old procedure could be reused after the underlying service changes.
+A shared experience store creates a route through which errors can spread. A malicious tool response could contain instruction-like text. An agent could generate a misleading reflection. An old procedure could be reused after the underlying service changes. The [OWASP Agent Security Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/AI_Agent_Security_Cheat_Sheet.html) and its [Memory and Context Poisoning risk](https://genai.owasp.org/agentic-applications-2026/asi06-memory-context-poisoning/) describe related threats to persistent agent memory.
 
 The proposed **Experience Memory Firewall** governs promotion into and retrieval from trusted experience memory.
 
@@ -259,7 +259,7 @@ The firewall is a proposed governance component. It should also ensure that retr
 
 ## Continuous improvement does not have to mean continuous fine-tuning
 
-The first version of this research direction should focus on runtime learning with a fixed underlying model.
+The first version of this research direction should focus on runtime learning with a fixed underlying model. This is close to the separation explored by [Reflexion](https://arxiv.org/abs/2303.11366), which uses feedback and episodic memory to guide later attempts without updating model weights.
 
 The system can improve which experiences it retrieves, how it scopes them and which recovery strategies it reuses without changing model weights after every task.
 
@@ -281,11 +281,11 @@ The proposal does not prescribe a fixed technology stack. The components could b
 
 | Concern | Possible technology | Why it may fit |
 |---|---|---|
-| Agent orchestration | LangGraph | Explicit state and workflow transitions |
-| Distributed traces | OpenTelemetry | Trace context across services and processes |
+| Agent orchestration | [LangGraph](https://langchain-ai.github.io/langgraph/concepts/multi_agent/) | Explicit state and workflow transitions |
+| Distributed traces | [OpenTelemetry](https://opentelemetry.io/docs/concepts/signals/traces/) | Trace context across services and processes |
 | Event transport | Redis Streams or a message broker | Deliver execution events to analysis workers |
 | Structured memory | AGM-style records with PostgreSQL or SQLite | Store provenance, scope, time and lifecycle state |
-| Vector candidate search | Qdrant or an existing vector index | Find semantically related experiences |
+| Vector candidate search | [Qdrant](https://qdrant.tech/documentation/search/text-search/hybrid-search/) or an existing vector index | Find semantically related experiences |
 | Trace analytics | ClickHouse or a relational store | Query repeated patterns across runs |
 | Monitoring | Grafana | Inspect execution and learning operations |
 | Validation workers | Python services and isolated test environments | Run checks appropriate to each experience type |
@@ -305,7 +305,7 @@ The central claim should be tested against simpler alternatives. A comparison co
 | Trust-aware swarm | Coordination, verification and memory governance |
 | Trust-aware swarm with RELR | The previous configuration plus validated experience learning |
 
-Tasks should include repeated tool errors, stale information, incomplete handoffs, incorrect planning assumptions and recovery scenarios. The evaluation should keep model versions, tools and task conditions fixed where possible. Held-out tasks are needed to test whether a stored lesson transfers beyond the exact example that produced it.
+Tasks should include repeated tool errors, stale information, incomplete handoffs, incorrect planning assumptions and recovery scenarios. Benchmarks such as [AMA-Bench](https://arxiv.org/abs/2602.22769) provide a related example of evaluating long-horizon agent memory using interaction trajectories. The evaluation should keep model versions, tools and task conditions fixed where possible. Held-out tasks are needed to test whether a stored lesson transfers beyond the exact example that produced it.
 
 Possible measurements include:
 
