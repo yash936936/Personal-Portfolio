@@ -311,53 +311,53 @@ Possible measurements include:
 
 **Repeated Failure Rate (RFR)**
 
-$$$
+\[
 RFR = \frac{\text{Repeated instances of previously observed failures}}{\text{Eligible task executions}}
-$$$$
+\]
 
 **Recovery Rate (RR)**
 
-$$$$
+\[
 RR = \frac{\text{Failed tasks successfully recovered}}{\text{Failed tasks eligible for recovery}}
-$$$$
+\]
 
 **Memory Application Utility (MAU)**
 
-$$$$
+\[
 MAU = \frac{\text{Evaluated memory applications that improve or correctly support the outcome}}{\text{All evaluated memory applications}}
-$$$
+\]
 
-These are proposed metrics, not established standards. Their denominators and success criteria would need to be fixed before running an experiment. "Improvement" should be defined per task and measured against a baseline, rather than judged by the agent's own explanation.
+These are proposed metrics, not established standards. Their denominators and success criteria must be defined before an experiment begins. "Improvement" should be defined for each task and measured against a baseline, not judged from the agent's own explanation.
 
-The evaluation should also measure false memory acceptance, harmful memory reuse, stale-record retrieval, abstention quality, task success, latency, token use and learning overhead.
+The evaluation should also measure false memory acceptance, harmful memory reuse, stale-record retrieval, abstention quality, task success, latency, token use and learning overhead. These measures help distinguish a system that simply stores more experiences from one that actually uses reliable experiences.
 
-A useful stress test would inject misleading candidate experiences and check whether the firewall keeps them out of trusted memory. Another would change a tool version and test whether version-scoped lessons are withheld when they no longer apply.
+A useful stress test would inject misleading candidate experiences and check whether the firewall keeps them out of trusted memory. Another would change a tool version and test whether version-scoped lessons are withheld when they no longer apply. The evaluation should also test whether a lesson learned from one task transfers safely to a different task, agent role or environment.
 
 No performance gain is claimed here. The architecture needs these experiments before any reliability or self-improvement claim can be made.
 
 ## Research questions that remain open
 
-Several parts of the design need investigation.
+Several parts of the design need investigation. Existing work offers useful starting points, but does not settle these questions.
 
-**Causal attribution:** How can the system separate the real cause of a failure from events that happened nearby in the same trace?
+**Causal attribution:** How can the system separate the real cause of a failure from events that happened nearby in the same trace? Work such as [AgentDebugX](https://arxiv.org/abs/2607.18754) explores failure observability and attribution, while this proposal asks how those findings can feed a governed memory-learning process.
 
-**Experience transfer:** When should one agent's lesson be available to another agent with a different role or permission set?
+**Experience transfer:** When should one agent's lesson be available to another agent with a different role or permission set? Research such as [Voyager](https://arxiv.org/abs/2305.16291) demonstrates reusable skills in an embodied agent, but cross-agent transfer needs additional checks for role, tool access and environment scope.
 
-**Memory decay:** How should the system identify a lesson that was once correct but no longer applies?
+**Memory decay:** How should the system identify a lesson that was once correct but no longer applies? Work on procedural and runtime memory, including [MemP](https://arxiv.org/abs/2508.06433) and [MemRL](https://arxiv.org/abs/2601.03192), provides relevant directions for studying how memories are built, retrieved and updated. A trust-aware system must also decide when a previously useful record should expire or be withheld.
 
-**Adversarial experience:** Can the system detect poisoned, misleading or strategically crafted memories before they influence other agents?
+**Adversarial experience:** Can the system detect poisoned, misleading or strategically crafted memories before they influence other agents? The reflection process in [Reflexion](https://arxiv.org/abs/2303.11366) shows how language-based feedback can guide later attempts. In a shared swarm, however, a reflection must remain a candidate until independent evidence supports it.
 
-**Validation cost:** Which lessons justify deterministic tests, independent model review or human approval, and how should that cost be measured?
+**Validation cost:** Which lessons justify deterministic tests, independent model review or human approval, and how should that cost be measured? The answer may depend on the consequence of applying a lesson, the quality of its trace evidence and the number of agents that could reuse it.
 
-**Learning stability:** Can repeated memory updates make the system oscillate between strategies or overfit to recent tasks?
+**Learning stability:** Can repeated memory updates make the system oscillate between strategies or overfit to recent tasks? Work such as [Trajectory-Informed Memory Generation](https://arxiv.org/abs/2603.10600) studies extracting strategies from execution trajectories. A further question is how to detect when repeated updates make a stored strategy less reliable over time.
 
-**Privacy:** How can trace evidence remain inspectable without retaining sensitive task content longer than necessary?
+**Privacy:** How can trace evidence remain inspectable without retaining sensitive task content longer than necessary? Distributed tracing standards such as [OpenTelemetry context propagation](https://opentelemetry.io/docs/concepts/context-propagation/) provide a way to connect operations across services, but the proposed system still needs explicit redaction, access and retention rules for memory evidence.
 
 These are not minor implementation questions. They determine whether recursive experience learning can be trusted in a multi-agent environment.
 
 ## Related research
 
-Several research directions inform parts of this proposal. None of the cited systems should be read as implementing the complete trust-aware swarm and RELR integration described here.
+Several research directions inform parts of this proposal. None of the cited systems should be read as implementing the complete trust-aware swarm and RELR integration described here. The links below point to the original papers and documentation so readers can inspect the underlying work directly.
 
 - [Reflexion: Language Agents with Verbal Reinforcement Learning](https://arxiv.org/abs/2303.11366) (Shinn et al., 2023) studies verbal feedback and episodic memory as a way to improve later attempts without updating model weights.
 - [Voyager: An Open-Ended Embodied Agent with Large Language Models](https://arxiv.org/abs/2305.16291) (Wang et al., 2023) uses environmental feedback and a reusable skill library in an embodied agent.
