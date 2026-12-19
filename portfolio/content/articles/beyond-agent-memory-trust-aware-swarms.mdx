@@ -25,7 +25,7 @@ This article presents a proposed design, not a completed integration or an evalu
 
 ## Memory retrieval is only one part of the problem
 
-Semantic search is useful for finding passages that discuss a similar subject. It does not establish whether a retrieved fact is current, whether a newer record supersedes it, or whether the source should be trusted.
+Semantic search is useful for finding passages that discuss a similar subject. It often relies on embeddings and similarity comparisons to find candidate passages. For a beginner-friendly explanation of [vector databases](https://www.geeksforgeeks.org/data-science/what-is-a-vector-database/) and [semantic search with a vector database](https://www.geeksforgeeks.org/data-science/implementing-semantic-search-with-vector-database/), see the linked GeeksforGeeks guides. These methods help find candidates, but they do not establish whether a retrieved fact is current, whether a newer record supersedes it, or whether the source should be trusted.
 
 That distinction matters in an agent swarm because one retrieved memory can influence several later decisions. If a research agent retrieves an outdated dependency, a planning agent may build its workflow around it. An execution agent may then act on the plan. By the time verification catches the problem, several agents may have repeated the original assumption.
 
@@ -45,7 +45,7 @@ These layers inform one another, but they should not be collapsed into one compo
 
 ## Start with the memory model
 
-The existing AGM direction provides a useful foundation for the memory side of this proposal. AGM is designed around structured records, relationships, temporal information, provenance, trust metadata and explicit handling of contested information. Its retrieval approach combines keyword and vector candidates with bounded graph expansion, scope checks and an evidence decision.
+The existing AGM direction provides a useful foundation for the memory side of this proposal. AGM is designed around structured records, relationships, temporal information, provenance, trust metadata and explicit handling of contested information. Its retrieval approach combines keyword and vector candidates with bounded graph expansion, scope checks and an evidence decision. If graph-based memory is unfamiliar, start with the [GeeksforGeeks introduction to graph data structures](https://www.geeksforgeeks.org/dsa/introduction-to-graphs-data-structure-and-algorithm-tutorials/), then review [graph representations](https://www.geeksforgeeks.org/dsa/graph-and-its-representations/) and [BFS traversal](https://www.geeksforgeeks.org/dsa/breadth-first-search-or-bfs-for-a-graph/). These explain the basic nodes, edges and traversal ideas behind exploring connected memory records. They are foundational learning resources, not descriptions of AGM's specific retrieval algorithm.
 
 That design matters to RELR because an experience should not be stored as an unqualified paragraph and then treated as a fact.
 
@@ -103,7 +103,7 @@ A trace could include:
 - Verification evidence and final task outcome.
 - Timing and resource measurements where relevant.
 
-[OpenTelemetry context propagation](https://opentelemetry.io/docs/concepts/context-propagation/) is a possible foundation for connecting work across distributed processes. It provides mechanisms for carrying trace context between services. Agent-specific fields, memory references and workflow events would need to be added by the proposed system.
+[OpenTelemetry context propagation](https://opentelemetry.io/docs/concepts/context-propagation/) is a possible foundation for connecting work across distributed processes. It provides mechanisms for carrying trace context between services. For the underlying distributed-systems concepts, see GeeksforGeeks on [distributed systems](https://www.geeksforgeeks.org/system-design/distributed-systems/). Agent-specific fields, memory references and workflow events would need to be added by the proposed system.
 
 Trace collection also creates a data-handling responsibility. Credentials, private prompts and personal information should not be copied into long-lived experience records. Redaction, access controls and retention rules need to apply before traces are used for learning.
 
@@ -128,7 +128,7 @@ A useful first step is to classify the observed problem:
 | Verification | An incorrect or unsupported result passed a check. |
 | Infrastructure | A network, service or resource problem interrupted execution. |
 
-Classification is not causal proof. A single run may contain several interacting causes. The EIE should preserve competing explanations when the evidence does not distinguish them.
+Classification is not causal proof. A single run may contain several interacting causes. The EIE should preserve competing explanations when the evidence does not distinguish them. This is related to current work on [agent failure analysis and learning from failures](https://arxiv.org/abs/2509.25370), and [AgentDebugX](https://arxiv.org/abs/2607.18754), which focuses on failure observability, attribution and recovery. The proposed EIE extends this direction by connecting validated findings to governed, reusable memory.
 
 It should also learn from successful runs. A verified execution may reveal a useful tool sequence, a good delegation pattern or a recovery that avoided unnecessary retries. The final outcome alone is not enough, though: a correct answer can still come from a fragile process.
 
@@ -202,7 +202,7 @@ The validator should not merely repeat the candidate generator's conclusion. Ind
 
 ## Experience memory needs scope, time and provenance
 
-The proposed memory layer separates experiences by what they represent.
+The proposed memory layer separates experiences by what they represent. This distinction is also relevant to recent research on memory quality: [Useful Memories Become Faulty When Continuously Updated by LLMs](https://arxiv.org/abs/2605.12978) examines how repeated consolidation can degrade otherwise useful memories. It supports the need to preserve source episodes and gate memory updates rather than treating every generated summary as reliable.
 
 **Episodic experience** records a particular execution: what happened, who acted, which tools were used and what the outcome was. It should link back to the relevant trace.
 
@@ -212,7 +212,7 @@ The proposed memory layer separates experiences by what they represent.
 
 These layers should share a common governance model. Every reusable record should carry provenance, validation state, scope, time information and lifecycle status.
 
-This is where the existing AGM design direction is relevant. Temporal validity helps distinguish current guidance from an older procedure. Provenance points back to the source episode. Trust metadata helps the caller assess the record. Contested or uncertain experiences can remain withheld from ordinary retrieval until resolved.
+This is where the existing AGM design direction is relevant. Temporal validity helps distinguish current guidance from an older procedure. Provenance points back to the source episode. Trust metadata helps the caller assess the record. Contested or uncertain experiences can remain withheld from ordinary retrieval until resolved. For a general introduction to storing and retrieving records efficiently, see GeeksforGeeks on [database indexing](https://www.geeksforgeeks.org/dbms/indexing-in-databases/). For research closer to agent memory, [SodaMem](https://arxiv.org/abs/2608.08055) explores evidence-grounded temporal graph memory, while [Agent Zero Memory](https://arxiv.org/abs/2608.29606) studies provenance-aware long-term memory using episodic, graph and documentary structures. These papers are related research directions, not implementations of AGM or RELR.
 
 A useful experience is therefore more than a sentence embedded in a vector index. It is a record with conditions that determine whether it can be used.
 
@@ -227,7 +227,7 @@ When a new task arrives, the swarm can search for related experiences. Semantic 
 - Does the current trace contain evidence that the old lesson applies?
 - Did previous uses of the experience lead to better outcomes?
 
-A retrieved experience should be presented as evidence-backed guidance. It should not become an instruction that overrides system policy or the current tool contract.
+A retrieved experience should be presented as evidence-backed guidance. It should not become an instruction that overrides system policy or the current tool contract. For a deeper look at vector similarity and retrieval trade-offs, see GeeksforGeeks on [semantic search versus vector search](https://www.geeksforgeeks.org/nlp/semantic-vs-vector-search/). For research on tracing dependencies between memories and their later use, see [MemQ](https://arxiv.org/abs/2605.08374) and its provenance-directed memory credit assignment approach.
 
 The system should also record what happened after a memory was used. If a procedure repeatedly fails in its stated scope, it may be outdated, too broad or incorrectly validated. The memory should be reviewed and possibly deprecated.
 
@@ -237,7 +237,7 @@ This gives the architecture a second feedback path: it learns from the consequen
 
 A shared experience store creates a route through which errors can spread. A malicious tool response could contain instruction-like text. An agent could generate a misleading reflection. An old procedure could be reused after the underlying service changes.
 
-The proposed **Experience Memory Firewall** governs promotion into and retrieval from trusted experience memory.
+The proposed **Experience Memory Firewall** governs promotion into and retrieval from trusted experience memory. Its motivation is closely related to recent work on [provenance-aware cascading memory invalidation](https://arxiv.org/abs/2610.05732), which investigates how outdated or faulty records can affect dependent memories. RELR would need comparable dependency awareness, alongside explicit validation and approval gates.
 
 Its responsibilities include:
 
@@ -281,13 +281,13 @@ The proposal does not prescribe a fixed technology stack. The components could b
 
 | Concern | Possible technology | Why it may fit |
 |---|---|---|
-| Agent orchestration | LangGraph | Explicit state and workflow transitions |
-| Distributed traces | OpenTelemetry | Trace context across services and processes |
+| Agent orchestration | [LangGraph](https://langchain-ai.github.io/langgraph/) | Explicit state and workflow transitions |
+| Distributed traces | [OpenTelemetry](https://opentelemetry.io/docs/) | Trace context across services and processes |
 | Event transport | Redis Streams or a message broker | Deliver execution events to analysis workers |
 | Structured memory | AGM-style records with PostgreSQL or SQLite | Store provenance, scope, time and lifecycle state |
-| Vector candidate search | Qdrant or an existing vector index | Find semantically related experiences |
-| Trace analytics | ClickHouse or a relational store | Query repeated patterns across runs |
-| Monitoring | Grafana | Inspect execution and learning operations |
+| Vector candidate search | [Qdrant](https://qdrant.tech/documentation/) or an existing vector index | Find semantically related experiences |
+| Trace analytics | [ClickHouse](https://clickhouse.com/docs) or a relational store | Query repeated patterns across runs |
+| Monitoring | [Grafana](https://grafana.com/docs/) | Inspect execution and learning operations |
 | Validation workers | Python services and isolated test environments | Run checks appropriate to each experience type |
 
 These are candidates, not selected or integrated dependencies. An early experiment could use the existing memory store, a trace collector and a small validation worker. It does not need a distributed platform before the learning hypothesis has been tested.
@@ -348,6 +348,34 @@ Several parts of the design need investigation. Existing work offers useful star
 **Privacy:** How can trace evidence remain inspectable without retaining sensitive task content longer than necessary? Distributed tracing standards such as [OpenTelemetry context propagation](https://opentelemetry.io/docs/concepts/context-propagation/) provide a way to connect operations across services, but the proposed system still needs explicit redaction, access and retention rules for memory evidence.
 
 These are not minor implementation questions. They determine whether recursive experience learning can be trusted in a multi-agent environment.
+
+## Further reading: foundations and research papers
+
+The links in this section are grouped by what they help explain. GeeksforGeeks articles are introductory learning material for core computer science concepts. arXiv links point to research papers and preprints; read their methods and evaluation sections before treating their claims as established results.
+
+### Core concepts and implementation foundations
+
+- [Graph data structures](https://www.geeksforgeeks.org/dsa/introduction-to-graphs-data-structure-and-algorithm-tutorials/) explains nodes, edges and common graph representations used to model relationships.
+- [Graph representation](https://www.geeksforgeeks.org/dsa/graph-and-its-representations/) compares adjacency lists and adjacency matrices, useful background for understanding graph-backed memory.
+- [Breadth-first search (BFS)](https://www.geeksforgeeks.org/dsa/breadth-first-search-or-bfs-for-a-graph/) introduces level-by-level graph traversal, a basic idea behind bounded neighbourhood exploration.
+- [Vector databases](https://www.geeksforgeeks.org/data-science/what-is-a-vector-database/) explains embeddings, similarity search and why vector stores are used in semantic retrieval.
+- [Semantic search with a vector database](https://www.geeksforgeeks.org/data-science/implementing-semantic-search-with-vector-database/) gives a practical overview of the retrieval pipeline.
+- [Database indexing](https://www.geeksforgeeks.org/dbms/indexing-in-databases/) introduces indexes that help databases locate records efficiently.
+- [Distributed systems](https://www.geeksforgeeks.org/system-design/distributed-systems/) provides background for understanding work that spans agents, services and processes.
+
+### Research on agent memory, provenance and recovery
+
+- [Reflexion](https://arxiv.org/abs/2303.11366) studies language-based feedback and episodic memory for improving later attempts.
+- [Voyager](https://arxiv.org/abs/2305.16291) explores reusable skills and feedback in a long-running embodied agent.
+- [Where LLM Agents Fail and How They Can Learn From Failures](https://arxiv.org/abs/2509.25370) examines agent failure categories and learning from failure feedback.
+- [Useful Memories Become Faulty When Continuously Updated by LLMs](https://arxiv.org/abs/2605.12978) investigates failure modes in repeated memory consolidation and motivates retaining episodic evidence.
+- [MemQ](https://arxiv.org/abs/2605.08374) studies memory utility and credit assignment over provenance graphs.
+- [SodaMem](https://arxiv.org/abs/2608.08055) explores evidence-grounded temporal graph memory for LLM agents.
+- [Agent Zero Memory](https://arxiv.org/abs/2608.29606) proposes a provenance-aware long-term memory architecture combining episodic, graph and documentary memory.
+- [From Faulty Memories to Corrected Actions](https://arxiv.org/abs/2608.10502) investigates dependency-guided rollback and repair after faulty memory affects agent actions.
+- [PACMI: Provenance-Aware Cascading Memory Invalidation](https://arxiv.org/abs/2610.05732) studies how validity changes can propagate through dependent memories.
+
+These works address parts of the problem space. They do not implement or evaluate the complete RELR architecture proposed in this article.
 
 ## Related research
 
